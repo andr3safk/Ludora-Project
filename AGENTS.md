@@ -35,7 +35,8 @@ src/lib/{db,supabase,rawg}, src/types, tests/ (Playwright).
 4. No instales dependencias nuevas sin explicar para qué y pedir confirmación.
 5. Nunca subas ni imprimas secretos. Las claves viven en `.env.local` (ignorado por git).
    `.env.example` sí se versiona, sin valores. `RAWG_API_KEY` y `DATABASE_URL` jamás
-   llevan el prefijo `NEXT_PUBLIC_`.
+   llevan el prefijo `NEXT_PUBLIC_`. La clave pública de Supabase es
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (formato `sb_publishable_...`).
 6. No hagas push, merge ni cambios en `main` o `develop`. Trabaja en la rama actual
    (`feature/LP-XX-descripcion`). No hagas `git push` salvo que te lo pida explícitamente.
 7. Commits en formato `tipo(LP-XX): mensaje` (feat, fix, chore, docs, test, refactor).

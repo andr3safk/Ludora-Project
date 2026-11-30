@@ -17,9 +17,9 @@ const clientEnvSchema = z.object({
     protocol: /^https?$/,
     error: "NEXT_PUBLIC_SUPABASE_URL debe ser una URL http(s) válida.",
   }),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z
     .string()
-    .min(1, "NEXT_PUBLIC_SUPABASE_ANON_KEY no puede estar vacía."),
+    .min(1, "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no puede estar vacía."),
 });
 
 const serverEnvSchema = clientEnvSchema.extend({
@@ -64,7 +64,8 @@ export function getClientEnv(): ClientEnv {
   // explícita; no sustituyas esto por un acceso dinámico ni por destructuring.
   const result = clientEnvSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
 
   if (!result.success) {
@@ -88,7 +89,8 @@ export function getServerEnv(): ServerEnv {
 
   const result = serverEnvSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     DATABASE_URL: process.env.DATABASE_URL,
     RAWG_API_KEY: process.env.RAWG_API_KEY,
   });

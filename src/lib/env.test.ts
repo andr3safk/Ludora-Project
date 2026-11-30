@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ENV_KEYS = [
   "NEXT_PUBLIC_SUPABASE_URL",
-  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "DATABASE_URL",
   "RAWG_API_KEY",
 ] as const;
@@ -15,7 +15,7 @@ const originalEnv = new Map<EnvKey, string | undefined>(
 
 const VALID_ENV: Record<EnvKey, string> = {
   NEXT_PUBLIC_SUPABASE_URL: "https://ejemplo.supabase.co",
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon-key-de-prueba",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "publishable-key-de-prueba",
   DATABASE_URL: "postgresql://usuario:clave@localhost:5432/ludora",
   RAWG_API_KEY: "rawg-key-de-prueba",
 };
@@ -76,7 +76,8 @@ describe("getClientEnv", () => {
 
     expect(getClientEnv()).toEqual({
       NEXT_PUBLIC_SUPABASE_URL: VALID_ENV.NEXT_PUBLIC_SUPABASE_URL,
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ENV.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        VALID_ENV.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     });
   });
 
@@ -85,7 +86,8 @@ describe("getClientEnv", () => {
 
     setEnv({
       NEXT_PUBLIC_SUPABASE_URL: marker,
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ENV.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        VALID_ENV.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     });
 
     const { getClientEnv } = await loadEnvModule();
@@ -110,7 +112,8 @@ describe("getServerEnv", () => {
 
     setEnv({
       NEXT_PUBLIC_SUPABASE_URL: marker,
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ENV.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        VALID_ENV.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
       RAWG_API_KEY: VALID_ENV.RAWG_API_KEY,
       // DATABASE_URL falta a propósito.
     });
@@ -122,7 +125,7 @@ describe("getServerEnv", () => {
     expect(error.message).toContain("DATABASE_URL");
     expect(error.message).not.toContain(marker);
     expect(error.message).not.toContain(
-      VALID_ENV.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      VALID_ENV.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     );
     expect(error.message).not.toContain(VALID_ENV.RAWG_API_KEY);
   });
@@ -130,7 +133,8 @@ describe("getServerEnv", () => {
   it("indica DATABASE_URL y RAWG_API_KEY cuando faltan en el servidor", async () => {
     setEnv({
       NEXT_PUBLIC_SUPABASE_URL: VALID_ENV.NEXT_PUBLIC_SUPABASE_URL,
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: VALID_ENV.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        VALID_ENV.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     });
 
     const { getServerEnv } = await loadEnvModule();

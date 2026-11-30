@@ -199,7 +199,7 @@ Postgres pueda cachear el resultado por consulta.
 > **Regla obligatoria:** la conexión de Drizzle usa un rol que se salta RLS (por
 > ejemplo, el rol `postgres` o `service_role` de Supabase). Por tanto, **TODA query de
 > servidor debe filtrar por el `user_id` de la sesión**. RLS protege el acceso con la
-> anon key desde el cliente, pero no protege las consultas hechas con Drizzle.
+> publishable key desde el cliente, pero no protege las consultas hechas con Drizzle.
 
 ## Migraciones
 
