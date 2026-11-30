@@ -1,0 +1,92 @@
+# Despliegue de Ludora
+
+Ludora se despliega en Vercel. `main` es producción y las demás ramas generan
+despliegues de Preview; `develop` se usa como staging.
+
+## Ramas y entornos
+
+| Rama         | Entorno de Vercel | Notas                                                        |
+| ------------ | ----------------- | ------------------------------------------------------------ |
+| `main`       | Production        | Despliegue automático. Es la rama de producción del proyecto. |
+| `develop`    | Preview (staging) | Cada push genera una URL de Preview que actúa como staging.  |
+| `feature/*`  | Preview           | Cada push genera una URL de Preview para revisar el cambio.  |
+
+En Vercel, configura `main` como Production Branch
+(Settings → Git → Production Branch). Cualquier rama distinta de la de producción
+se despliega como Preview.
+
+## Variables de entorno
+
+| Variable                          | Local (`.env.local`) | Vercel (Settings → Environment Variables)          | Ámbito                                                        |
+| --------------------------------- | -------------------- | -------------------------------------------------- | ------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`        | Sí                   | Production, Preview y Development                  | Cliente y servidor. Se incluye en el bundle del navegador.     |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY`   | Sí                   | Production, Preview y Development                  | Cliente y servidor. Es pública, pero depende de las políticas RLS. |
+| `DATABASE_URL`                    | Sí                   | Production y Preview                               | Solo servidor. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.   |
+| `RAWG_API_KEY`                    | Sí                   | Production y Preview                               | Solo servidor. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.   |
+
+Los valores no se guardan en el repositorio. Si staging y producción usan proyectos
+de Supabase distintos, configura en cada entorno de Vercel las credenciales que
+correspondan.
+
+La validación de estas variables es perezosa (`src/lib/env.ts`): no se ejecuta al
+importar los módulos, así que el build no necesita que estén definidas. Se valida
+en la primera llamada real a `getClientEnv()` o `getServerEnv()`.
+
+Después de crear o cambiar una variable en Vercel hay que generar un nuevo
+despliegue para que el cambio se aplique. Las variables `NEXT_PUBLIC_*` se
+inlinean en el bundle durante el build.
+
+## Variables que inyecta Vercel
+
+`VERCEL_ENV` y `VERCEL_GIT_COMMIT_SHA` las proporciona Vercel automáticamente. No
+se configuran a mano en Settings → Environment Variables.
+
+- `VERCEL_ENV` vale `production`, `preview` o `development` según el despliegue.
+- `VERCEL_GIT_COMMIT_SHA` contiene el SHA completo del commit desplegado.
+
+En local no existen, por lo que `/api/health` informa `environment: "local"` y
+`commit: null`.
+
+## Verificar un despliegue
+
+El endpoint público `/api/health` no consulta la base de datos ni expone secretos.
+Sirve para comprobar que el despliegue responde y en qué entorno está:
+
+```bash
+curl -s https://<dominio>/api/health
+```
+
+Ejemplo de respuesta:
+
+```json
+{
+  "status": "ok",
+  "environment": "preview",
+  "commit": "abc1234",
+  "timestamp": "2026-11-29T12:00:00.000Z"
+}
+```
+
+En local, con `pnpm dev` corriendo:
+
+```bash
+curl -s http://localhost:3000/api/health
+```
+
+## Archivos de entorno
+
+`.env.local` nunca se commitea: `.gitignore` ignora `.env*`. `.env.example` sí se
+versiona (excepción `!.env.example`) y solo contiene los nombres de las variables,
+sin valores.
+
+## Verificación local
+
+`pnpm check` (lint + typecheck + test + build) debe pasar sin ninguna variable de
+entorno definida. Las pruebas unitarias de `src/lib/env.test.ts` establecen sus
+propios valores y los restauran al terminar.
+
+## Plan de Vercel
+
+El plan Hobby de Vercel es gratuito y está limitado a uso no comercial. Ludora se
+mantiene en ese plan mientras no genere ingresos; si el proyecto pasa a ser
+comercial, habrá que cambiar de plan.

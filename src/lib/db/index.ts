@@ -3,19 +3,30 @@ import "server-only";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
+import { getServerEnv } from "../env.server";
 import * as schema from "./schema";
 
-const connectionString = process.env.DATABASE_URL;
+function createDb() {
+  const { DATABASE_URL } = getServerEnv();
 
-if (!connectionString) {
-  throw new Error(
-    "DATABASE_URL no está definida. Agrégala en .env.local (nunca la subas al repositorio).",
-  );
+  // `prepare: false` es obligatorio con Supabase (PgBouncer en modo transaction).
+  const client = postgres(DATABASE_URL, { prepare: false });
+
+  return drizzle(client, { schema });
 }
 
-// `prepare: false` es obligatorio con Supabase (PgBouncer en modo transaction).
-const client = postgres(connectionString, { prepare: false });
+let db: ReturnType<typeof createDb> | undefined;
 
-export const db = drizzle(client, { schema });
+/**
+ * Devuelve el cliente de Drizzle. La conexión se crea en la primera llamada,
+ * no al importar el módulo, para que el build funcione sin variables de entorno.
+ */
+export function getDb(): ReturnType<typeof createDb> {
+  if (!db) {
+    db = createDb();
+  }
 
-export type Database = typeof db;
+  return db;
+}
+
+export type Database = ReturnType<typeof getDb>;
