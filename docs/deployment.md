@@ -5,11 +5,11 @@ despliegues de Preview; `develop` se usa como staging.
 
 ## Ramas y entornos
 
-| Rama         | Entorno de Vercel | Notas                                                        |
-| ------------ | ----------------- | ------------------------------------------------------------ |
-| `main`       | Production        | Despliegue automático. Es la rama de producción del proyecto. |
-| `develop`    | Preview (staging) | Cada push genera una URL de Preview que actúa como staging.  |
-| `feature/*`  | Preview           | Cada push genera una URL de Preview para revisar el cambio.  |
+| Rama        | Entorno de Vercel | Notas                                                         |
+| ----------- | ----------------- | ------------------------------------------------------------- |
+| `main`      | Production        | Despliegue automático. Es la rama de producción del proyecto. |
+| `develop`   | Preview (staging) | Cada push genera una URL de Preview que actúa como staging.   |
+| `feature/*` | Preview           | Cada push genera una URL de Preview para revisar el cambio.   |
 
 En Vercel, configura `main` como Production Branch
 (Settings → Git → Production Branch). Cualquier rama distinta de la de producción
@@ -17,12 +17,12 @@ se despliega como Preview.
 
 ## Variables de entorno
 
-| Variable                          | Local (`.env.local`) | Vercel (Settings → Environment Variables)          | Ámbito                                                        |
-| --------------------------------- | -------------------- | -------------------------------------------------- | ------------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`        | Sí                   | Production, Preview y Development                  | Cliente y servidor. Se incluye en el bundle del navegador.     |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`   | Sí                   | Production, Preview y Development                  | Cliente y servidor. Es pública, pero depende de las políticas RLS. |
-| `DATABASE_URL`                    | Sí                   | Production y Preview                               | Solo servidor. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.   |
-| `RAWG_API_KEY`                    | Sí                   | Production y Preview                               | Solo servidor. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.   |
+| Variable                               | Local (`.env.local`) | Vercel (Settings → Environment Variables) | Ámbito                                                             |
+| -------------------------------------- | -------------------- | ----------------------------------------- | ------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Sí                   | Production, Preview y Development         | Cliente y servidor. Se incluye en el bundle del navegador.         |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sí                   | Production, Preview y Development         | Cliente y servidor. Es pública, pero depende de las políticas RLS. |
+| `DATABASE_URL`                         | Sí                   | Production y Preview                      | Solo servidor. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.        |
+| `RAWG_API_KEY`                         | Sí                   | Production y Preview                      | Solo servidor. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.        |
 
 Los valores no se guardan en el repositorio. Si staging y producción usan proyectos
 de Supabase distintos, configura en cada entorno de Vercel las credenciales que
