@@ -43,3 +43,6 @@ next-env.d.ts
 
 # opencode (configuración local de agentes)
 /.opencode/
+
+# Sentry Config File
+.env.sentry-build-plugin
