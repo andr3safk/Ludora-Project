@@ -56,6 +56,19 @@ src/lib/{db,supabase,rawg}, src/types, tests/ (Playwright).
 - El perfil público `/@usuario` requiere un `rewrite` en `next.config.ts` hacia
   `/u/[username]` (las carpetas con `@` son slots en Next).
 
+## Sistema de diseño
+- Usa solo tokens semánticos (`bg-background`, `text-foreground`, `bg-primary`,
+  `border-input`, etc.); nunca colores hex sueltos en componentes.
+- El texto sobre naranja es SIEMPRE negro (`text-primary-foreground`). Para naranja
+  como texto usa `text-primary-text`; para enlaces, `text-link`.
+- Reutiliza los componentes de `src/components/ui/` antes de crear uno nuevo y añade
+  sus variantes a la página `/design`.
+- Mobile-first: prueba 360px, 768px y 1280px, en claro y oscuro. La barra inferior
+  móvil debe respetar `env(safe-area-inset-bottom)` y los objetivos táctiles de 44px.
+- Todo texto de interfaz va en español.
+- Toda pantalla cubre estados de carga, vacío y error. Usa `EmptyState`, `Skeleton` y
+  los toasts con `toastWithUndo` cuando corresponda.
+
 ## Plan del producto (Jira, prefijo LP)
 Fase 1 (MVP): fundamentos y CI, auth, catálogo/búsqueda de juegos, diario, reseñas.
 Luego: sesiones de juego, metas anuales, estadísticas y resumen anual, perfil público.
