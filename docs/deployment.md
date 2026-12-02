@@ -23,14 +23,28 @@ se despliega como Preview.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sí                   | Production, Preview y Development         | Cliente y servidor. Es pública, pero depende de las políticas RLS. |
 | `DATABASE_URL`                         | Sí                   | Production y Preview                      | Solo servidor. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.        |
 | `RAWG_API_KEY`                         | Sí                   | Production y Preview                      | Solo servidor. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.        |
+| `NEXT_PUBLIC_SENTRY_DSN`               | Opcional             | Production y Preview (opcional)           | Pública. Sin DSN, Sentry queda desactivado.                        |
+| `SENTRY_AUTH_TOKEN`                    | Opcional             | Production y Preview                      | Solo build. Secreto. Nunca debe llevar el prefijo `NEXT_PUBLIC_`.  |
+| `SENTRY_ORG`                           | Opcional             | Production y Preview                      | Solo build. Organización de Sentry.                                |
+| `SENTRY_PROJECT`                       | Opcional             | Production y Preview                      | Solo build. Proyecto de Sentry.                                    |
+| `NEXT_PUBLIC_VERCEL_ENV`               | Opcional             | Production y Preview                      | Pública. Distingue `production` de `preview` en Sentry.            |
 
 Los valores no se guardan en el repositorio. Si staging y producción usan proyectos
 de Supabase distintos, configura en cada entorno de Vercel las credenciales que
 correspondan.
 
+`SENTRY_AUTH_TOKEN` solo se usa durante el build para subir source maps. Si falta
+el token, o faltan `SENTRY_ORG` / `SENTRY_PROJECT`, la subida se desactiva y
+`pnpm build` termina correctamente. El token no se necesita en runtime.
+
+En local, el wizard de Sentry puede crear `.env.sentry-build-plugin` con el token
+de subida. Ese archivo es secreto y está ignorado por git; no se versiona ni se
+imprime. Para el resto de variables locales se usa `.env.local`.
+
 La validación de estas variables es perezosa (`src/lib/env.ts`): no se ejecuta al
 importar los módulos, así que el build no necesita que estén definidas. Se valida
-en la primera llamada real a `getClientEnv()` o `getServerEnv()`.
+en la primera llamada real a `getClientEnv()` o `getServerEnv()`. Las variables de
+Sentry son opcionales.
 
 Después de crear o cambiar una variable en Vercel hay que generar un nuevo
 despliegue para que el cambio se aplique. Las variables `NEXT_PUBLIC_*` se
@@ -46,6 +60,21 @@ se configuran a mano en Settings → Environment Variables.
 
 En local no existen, por lo que `/api/health` informa `environment: "local"` y
 `commit: null`.
+
+Vercel **no** crea `NEXT_PUBLIC_VERCEL_ENV` automáticamente. Para que Sentry
+distinga los errores de staging de los de producción, créala a mano en Vercel:
+
+- En Production: `NEXT_PUBLIC_VERCEL_ENV=production`
+- En Preview: `NEXT_PUBLIC_VERCEL_ENV=preview`
+
+Si no está definida, Sentry usa `NODE_ENV`. Como Vercel compila también los
+Preview con `NODE_ENV=production`, sin esta variable staging y producción
+aparecerían en el mismo entorno de Sentry.
+
+## Observabilidad
+
+Sentry, el logger de servidor y el formato de errores de API se documentan en
+[`docs/observability.md`](./observability.md).
 
 ## Verificar un despliegue
 
