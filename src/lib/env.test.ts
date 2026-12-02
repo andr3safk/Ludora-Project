@@ -3,8 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const ENV_KEYS = [
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "NEXT_PUBLIC_SENTRY_DSN",
   "DATABASE_URL",
   "RAWG_API_KEY",
+  "SENTRY_AUTH_TOKEN",
+  "SENTRY_ORG",
+  "SENTRY_PROJECT",
 ] as const;
 
 type EnvKey = (typeof ENV_KEYS)[number];
@@ -16,8 +20,13 @@ const originalEnv = new Map<EnvKey, string | undefined>(
 const VALID_ENV: Record<EnvKey, string> = {
   NEXT_PUBLIC_SUPABASE_URL: "https://ejemplo.supabase.co",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "publishable-key-de-prueba",
+  NEXT_PUBLIC_SENTRY_DSN:
+    "https://clave@o123456.ingest.sentry.io/123456789",
   DATABASE_URL: "postgresql://usuario:clave@localhost:5432/ludora",
   RAWG_API_KEY: "rawg-key-de-prueba",
+  SENTRY_AUTH_TOKEN: "sentry-auth-token-de-prueba",
+  SENTRY_ORG: "ludora-org",
+  SENTRY_PROJECT: "ludora-project",
 };
 
 function setEnv(values: Partial<Record<EnvKey, string>>) {
@@ -78,6 +87,25 @@ describe("getClientEnv", () => {
       NEXT_PUBLIC_SUPABASE_URL: VALID_ENV.NEXT_PUBLIC_SUPABASE_URL,
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
         VALID_ENV.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      NEXT_PUBLIC_SENTRY_DSN: VALID_ENV.NEXT_PUBLIC_SENTRY_DSN,
+    });
+  });
+
+  it("trata un DSN vacío como ausente", async () => {
+    setEnv({
+      NEXT_PUBLIC_SUPABASE_URL: VALID_ENV.NEXT_PUBLIC_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        VALID_ENV.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      NEXT_PUBLIC_SENTRY_DSN: "",
+    });
+
+    const { getClientEnv } = await loadEnvModule();
+
+    expect(getClientEnv()).toEqual({
+      NEXT_PUBLIC_SUPABASE_URL: VALID_ENV.NEXT_PUBLIC_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
+        VALID_ENV.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      NEXT_PUBLIC_SENTRY_DSN: undefined,
     });
   });
 

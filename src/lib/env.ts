@@ -12,6 +12,21 @@ import { z } from "zod";
  * después de corregir el entorno.
  */
 
+const optionalString = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z.string().min(1).optional(),
+);
+
+const optionalHttpUrl = z.preprocess(
+  (value) => (value === "" ? undefined : value),
+  z
+    .url({
+      protocol: /^https?$/,
+      error: "NEXT_PUBLIC_SENTRY_DSN debe ser una URL http(s) válida.",
+    })
+    .optional(),
+);
+
 const clientEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url({
     protocol: /^https?$/,
@@ -20,6 +35,7 @@ const clientEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z
     .string()
     .min(1, "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY no puede estar vacía."),
+  NEXT_PUBLIC_SENTRY_DSN: optionalHttpUrl,
 });
 
 const serverEnvSchema = clientEnvSchema.extend({
@@ -29,6 +45,9 @@ const serverEnvSchema = clientEnvSchema.extend({
       "DATABASE_URL debe ser una URL de Postgres (postgres:// o postgresql://).",
   }),
   RAWG_API_KEY: z.string().min(1, "RAWG_API_KEY no puede estar vacía."),
+  SENTRY_AUTH_TOKEN: optionalString,
+  SENTRY_ORG: optionalString,
+  SENTRY_PROJECT: optionalString,
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
@@ -66,6 +85,7 @@ export function getClientEnv(): ClientEnv {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
   });
 
   if (!result.success) {
@@ -93,6 +113,10 @@ export function getServerEnv(): ServerEnv {
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     DATABASE_URL: process.env.DATABASE_URL,
     RAWG_API_KEY: process.env.RAWG_API_KEY,
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+    SENTRY_ORG: process.env.SENTRY_ORG,
+    SENTRY_PROJECT: process.env.SENTRY_PROJECT,
   });
 
   if (!result.success) {

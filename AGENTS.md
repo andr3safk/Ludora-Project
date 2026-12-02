@@ -34,9 +34,10 @@ src/lib/{db,supabase,rawg}, src/types, tests/ (Playwright).
    se pidieron.
 4. No instales dependencias nuevas sin explicar para qué y pedir confirmación.
 5. Nunca subas ni imprimas secretos. Las claves viven en `.env.local` (ignorado por git).
-   `.env.example` sí se versiona, sin valores. `RAWG_API_KEY` y `DATABASE_URL` jamás
-   llevan el prefijo `NEXT_PUBLIC_`. La clave pública de Supabase es
-   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (formato `sb_publishable_...`).
+   `.env.example` sí se versiona, sin valores. `RAWG_API_KEY`, `DATABASE_URL` y
+   `SENTRY_AUTH_TOKEN` jamás llevan el prefijo `NEXT_PUBLIC_`. La clave pública de
+   Supabase es `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (formato `sb_publishable_...`).
+   `.env.sentry-build-plugin` es secreto y también está ignorado por git.
 6. No hagas push, merge ni cambios en `main` o `develop`. Trabaja en la rama actual
    (`feature/LP-XX-descripcion`). No hagas `git push` salvo que te lo pida explícitamente.
 7. Commits en formato `tipo(LP-XX): mensaje` (feat, fix, chore, docs, test, refactor).
@@ -68,6 +69,23 @@ src/lib/{db,supabase,rawg}, src/types, tests/ (Playwright).
 - Todo texto de interfaz va en español.
 - Toda pantalla cubre estados de carga, vacío y error. Usa `EmptyState`, `Skeleton` y
   los toasts con `toastWithUndo` cuando corresponda.
+
+## Errores y logging
+- Usa `src/lib/logger.ts` en servidor; no uses `console.log` con datos de usuario.
+  El logger redacta claves sensibles y `logger.error` reporta a Sentry.
+- `src/lib/api/errors.ts`: `apiError()` para respuestas uniformes y
+  `withErrorHandling()` para envolver todos los route handlers. No captures errores
+  internos de Next: el wrapper reenvía `notFound`, `redirect` y `connection()`.
+- Sentry solo se inicializa en producción/preview con `NEXT_PUBLIC_SENTRY_DSN`. No
+  envíes datos personales: `sendDefaultPii` está desactivado y `beforeSend` limpia
+  cookies, `authorization`, query strings y variables de entorno.
+- Las páginas de error muestran un mensaje genérico en español y `error.digest` como
+  «Código de referencia». Nunca muestres `error.message` ni detalles técnicos.
+- La página y la API de ejemplo de Sentry solo existen en local y preview; en
+  producción devuelven 404.
+- Los source maps solo se suben con `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` y
+  `SENTRY_PROJECT`. Sin ellos el build debe pasar.
+- Detalles en `docs/observability.md`.
 
 ## Plan del producto (Jira, prefijo LP)
 Fase 1 (MVP): fundamentos y CI, auth, catálogo/búsqueda de juegos, diario, reseñas.
