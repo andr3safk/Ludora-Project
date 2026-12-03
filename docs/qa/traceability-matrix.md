@@ -1,0 +1,55 @@
+# Matriz de trazabilidad
+
+**Regla:** cada historia nueva debe añadir sus casos en `docs/qa/test-cases/` y una fila
+en esta matriz. Un caso solo pasa a `Pasado` cuando se ejecutó y tiene evidencia.
+
+**Leyenda de estados:**
+
+| Estado | Significado |
+| --- | --- |
+| Pendiente | El caso existe, pero no se ejecutó. |
+| En ejecución | Se está ejecutando en este momento. |
+| Pasado | Se ejecutó y cumple; hay evidencia. |
+| Fallido | Se ejecutó y no cumple; tiene bug asociado. |
+| Bloqueado | No se puede ejecutar por una dependencia externa. |
+| No cubierto | La historia todavía no tiene casos ejecutables. |
+
+## Épica 1 — Fundamentos
+
+| Historia de Jira | Casos de prueba | Tipo | Estado | Última ejecución / evidencia |
+| --- | --- | --- | --- | --- |
+| Épica 1 · Historia 1.1 — Repositorio y CI | `TC-CI-001`, `TC-CI-002` | CI | Pendiente | — |
+| Épica 1 · Historia 1.2 — Modelo de datos y Supabase | Sin casos en esta entrega | Datos / RLS | No cubierto | Se cubrirá con migraciones y pruebas de RLS cuando existan |
+| Épica 1 · Historia 1.3 — Sistema de diseño | `TC-NAV-001`, `TC-NAV-002`, `TC-THEME-001`, `TC-THEME-002`, `TC-A11Y-001`, `TC-DESIGN-001` | Funcional / Responsive / A11y | Pendiente | — |
+| Épica 1 · Historia 1.4 — Errores, logging y observabilidad | `TC-API-001`, `TC-API-002`, `TC-ERR-001`, `TC-ERR-002`, `TC-ERR-003`, `TC-ERR-004` | API / Funcional / Seguridad | Pendiente | — |
+
+Archivo de casos: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fundamentos.md).
+
+## Épica 16 — Base de QA (LP-88, esta entrega)
+
+| Historia de Jira | Entregable | Tipo | Estado | Notas |
+| --- | --- | --- | --- | --- |
+| Épica 16 · Historia 16.1 — Plan de pruebas | `docs/qa/test-plan.md` | Documentación | Entregado | Sin ejecución de pruebas |
+| Épica 16 · Historia 16.2 — Plantillas de bug y caso | `docs/qa/bug-report-template.md`, `docs/qa/test-case-template.md` | Documentación | Entregado | Sin ejecución de pruebas |
+| Épica 16 · Historia 16.5 — Smoke, release y trazabilidad | `docs/qa/smoke-test.md`, `docs/qa/release-checklist.md`, `docs/qa/traceability-matrix.md` | Documentación | Entregado | Sin ejecución de pruebas |
+
+> Esta sección documenta los artefactos de QA; no son casos de prueba ejecutados. Los
+> casos de la Épica 1 siguen todos en `Pendiente`.
+
+## Próximas historias
+
+Cuando se implementen registro, login, agregar al diario, búsqueda en RAWG o
+estadísticas, añadir aquí:
+
+| Historia de Jira | Casos de prueba | Tipo | Estado | Evidencia |
+| --- | --- | --- | --- | --- |
+| (pendiente) | `TC-AUTH-001` … | E2E / funcional | Pendiente | — |
+| (pendiente) | `TC-DIARY-001` … | E2E / funcional | Pendiente | — |
+
+## Cómo actualizar esta matriz
+
+1. Crear o actualizar el archivo de casos de la historia.
+2. Añadir una fila con la historia, los IDs y el tipo.
+3. Ejecutar los casos y cambiar el estado solo con evidencia.
+4. Si un caso falla, enlazar el bug con `bug-report-template.md`.
+5. Al cerrar el release, revisar que no queden `Pendiente` en P1/P2.
