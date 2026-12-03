@@ -62,6 +62,11 @@ despliegue está sano.
       pulsa, se anota el enlace del evento y se revisa que el entorno sea `preview`.
 - [ ] Si se probó Sentry, el evento aparece en el proyecto correcto y con source maps.
 
+> **Bloqueadores de anuncios:** para probar Sentry, desactiva uBlock Origin, AdBlock o
+> similar. Con el bloqueador activo, la petición puede quedar bloqueada y la página
+> muestra “No se pudo conectar con Sentry”; eso no es un bug de Ludora. Vuelve a
+> activarlo al terminar.
+
 ## 6. Cierre (1 min)
 
 - [ ] La consola del navegador no muestra errores nuevos en las rutas revisadas.
@@ -80,3 +85,9 @@ despliegue está sano.
 - No se ejecutan pruebas destructivas ni se usan datos reales.
 - No se copian cookies, tokens ni valores de `.env.local` en este documento.
 - Si el fallo es intermitente, se anota la frecuencia y el commit exacto.
+
+## Ejecuciones
+
+| Fecha | Entorno | Commit | Resultado | Informe |
+| --- | --- | --- | --- | --- |
+| 2026-12-02 23:30 | Preview (`preview`) | `7e0a4ee` | Pasado con observaciones | [`2026-12-02-smoke-staging.md`](./runs/2026-12-02-smoke-staging.md) |

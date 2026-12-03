@@ -25,6 +25,15 @@ en esta matriz. Un caso solo pasa a `Pasado` cuando se ejecutó y tiene evidenci
 
 Archivo de casos: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fundamentos.md).
 
+### Smoke de staging
+
+| Fecha | Entorno | Commit | Resultado | Informe |
+| --- | --- | --- | --- | --- |
+| 2026-12-02 23:30 | Preview (`preview`) | `7e0a4ee` | Pasado con observaciones | [`runs/2026-12-02-smoke-staging.md`](./runs/2026-12-02-smoke-staging.md) |
+
+> El smoke test no marca como pasados los casos de la Épica 1. Los 14 casos siguen en
+> `Pendiente` hasta que se ejecuten y adjunten su evidencia.
+
 ## Épica 16 — Base de QA (LP-88, esta entrega)
 
 | Historia de Jira | Entregable | Tipo | Estado | Notas |

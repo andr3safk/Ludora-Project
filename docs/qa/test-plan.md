@@ -234,3 +234,4 @@ Las métricas se registran por release. Un caso no ejecutado no cuenta como pasa
 - Smoke test: [`smoke-test.md`](./smoke-test.md)
 - Checklist de release: [`release-checklist.md`](./release-checklist.md)
 - Matriz de trazabilidad: [`traceability-matrix.md`](./traceability-matrix.md)
+- Informes de ejecución: [`runs/`](./runs/)
