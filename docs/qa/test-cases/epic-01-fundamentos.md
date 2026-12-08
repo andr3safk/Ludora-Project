@@ -501,9 +501,9 @@ con `VERCEL_ENV` simulado.
 | 6 | Cerrar el PR y borrar la rama temporal. | No queda ninguna rama ni PR de prueba. |
 | 7 | Verificar que `develop` sigue con CI en verde. | El fallo fue solo de la rama temporal. |
 
-**Plan B si `debugger;` no falla:** crear `src/app/qa-lint-error/page.tsx` con una
-llamada condicional a `useState`; `react-hooks/rules-of-hooks` está configurado como
-error en `eslint-config-next`:
+**Plan B si `debugger;` no falla:** retirar `debugger;` y crear
+`src/app/qa-lint-error/page.tsx` con una llamada condicional a `useState`;
+`react-hooks/rules-of-hooks` está configurado como error en `eslint-config-next`:
 
 ```tsx
 "use client"
