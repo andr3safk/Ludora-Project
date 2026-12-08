@@ -87,6 +87,17 @@ src/lib/{db,supabase,rawg}, src/types, tests/ (Playwright).
   `SENTRY_PROJECT`. Sin ellos el build debe pasar.
 - Detalles en `docs/observability.md`.
 
+## QA
+- Cada historia nueva debe traer sus casos en `docs/qa/test-cases/` y actualizar
+  `docs/qa/traceability-matrix.md`.
+- Los flujos críticos (registro, login y agregar al diario) deben tener prueba E2E con
+  Playwright antes de cerrar la historia.
+- Los bugs se reportan con `docs/qa/bug-report-template.md`.
+- Nunca marques un caso como pasado sin haberlo ejecutado y adjuntado evidencia.
+- Cada historia se prueba antes de cerrarla; al final del sprint se hace una regresión
+  completa. La regresión de fin de sprint no sustituye la QA de cada historia.
+- El plan, el smoke test y el checklist de release viven en `docs/qa/`.
+
 ## Plan del producto (Jira, prefijo LP)
 Fase 1 (MVP): fundamentos y CI, auth, catálogo/búsqueda de juegos, diario, reseñas.
 Luego: sesiones de juego, metas anuales, estadísticas y resumen anual, perfil público.
