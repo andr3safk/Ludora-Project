@@ -1,6 +1,6 @@
 # Casos de prueba — Épica 1: Fundamentos
 
-**Resumen de ejecución:** 14 casos en total; 1 Pasado, 13 Pendiente, 0 Fallido,
+**Resumen de ejecución:** 14 casos en total; 2 Pasado, 12 Pendiente, 0 Fallido,
 0 Bloqueado. Fecha de ejecución: 2026-12-07.
 
 **Historias cubiertas:** Épica 1 · Historias 1.3 (CI/CD y entornos, LP-18), 1.5
@@ -35,7 +35,7 @@ indique local o producción. En todos los casos se anota el `commit` que devuelv
 | ID | Título | Historia | Tipo | Prioridad | Estado |
 | --- | --- | --- | --- | --- | --- |
 | TC-API-001 | `GET /api/health` responde 200 con la estructura esperada | 1.3 | API | P1 | Pasado (2026-12-07) |
-| TC-API-002 | `/api/health` no expone secretos ni datos internos | 1.3 | API / Seguridad | P1 | Pendiente |
+| TC-API-002 | `/api/health` no expone secretos ni datos internos | 1.3 | API / Seguridad | P1 | Pasado (2026-12-07) |
 | TC-ERR-001 | Página 404 para rutas inexistentes | 1.6 | Funcional | P2 | Pendiente |
 | TC-ERR-002 | Error boundary raíz muestra el error sin detalles técnicos | 1.6 | Funcional | P2 | Pendiente |
 | TC-ERR-003 | Error boundary de `(app)` conserva la navegación | 1.6 | Funcional / Responsive | P2 | Pendiente |
@@ -110,9 +110,16 @@ commit `7e0a4ee`. Archivos:
 **¿Automatizable?** Sí. Test que compare las claves exactas y busque patrones prohibidos
 en cuerpo y cabeceras.
 
-**Estado:** Pendiente.
+**Estado:** Pasado (2026-12-07).
 
-**Evidencia:** — (nunca adjuntar valores reales de secretos).
+**Evidencia:** Ejecutado el 2026-12-07 con `curl` desde Zen Browser en Arch Linux,
+commit `7e0a4ee`. Archivos:
+[`TC-API-001-health.json`](../evidence/TC-API-001-health.json) y
+[`TC-API-001-health-headers.txt`](../evidence/TC-API-001-health-headers.txt). No se
+adjuntaron valores reales de secretos.
+
+**Limitación:** el `SENTRY_AUTH_TOKEN` comparado es el local; si el de Vercel es
+distinto, esa comparación concreta no lo cubre (la búsqueda por patrones sí aplica).
 
 ---
 
