@@ -22,7 +22,7 @@
 
 ## Historia de Jira
 
-Épica e historia a la que pertenece. Ejemplo: `Épica 1 · Historia 1.3 — Sistema de diseño`.
+Épica e historia a la que pertenece. Ejemplo: `Épica 1 · Historia 1.5 — Sistema de diseño (LP-20)`.
 
 ## Título
 

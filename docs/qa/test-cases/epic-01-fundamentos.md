@@ -1,10 +1,10 @@
 # Casos de prueba — Épica 1: Fundamentos
 
-**Estado de todos los casos:** Pendiente de ejecución. No se ha registrado ningún
-resultado todavía.
+**Resumen de ejecución:** 14 casos en total; 2 Pasado, 12 Pendiente, 0 Fallido,
+0 Bloqueado. Fecha de ejecución: 2026-12-07.
 
-**Historias cubiertas:** Épica 1 · Historias 1.1 (repositorio y CI), 1.3 (sistema de
-diseño y navegación) y 1.4 (errores, logging y observabilidad). La historia 1.2
+**Historias cubiertas:** Épica 1 · Historias 1.3 (CI/CD y entornos, LP-18), 1.5
+(sistema de diseño, LP-20) y 1.6 (errores y logging, LP-21). La historia 1.4
 (modelo de datos y Supabase) todavía no tiene casos manuales en esta entrega; se
 cubrirá cuando existan migraciones y políticas RLS que probar.
 
@@ -20,30 +20,40 @@ indique local o producción. En todos los casos se anota el `commit` que devuelv
 - Temas: claro, oscuro y sistema.
 - Navegadores: Chrome y Firefox de escritorio; Safari en iPhone; Chrome en Android.
 
+## Sesión de ejecución
+
+- **Fecha:** 2026-12-07 (hora de Colombia; los timestamps de la API están en UTC y por
+  eso muestran 2026-12-08).
+- **Entorno:** staging.
+- **URL base:** `https://ludora-project-6dq2em916-andr3safks-projects.vercel.app`
+- **Commit:** `7e0a4ee`.
+- **Navegador/herramienta:** Zen Browser en Arch Linux; las pruebas de API se hicieron
+  con `curl` desde la terminal.
+
 ## Resumen
 
 | ID | Título | Historia | Tipo | Prioridad | Estado |
 | --- | --- | --- | --- | --- | --- |
-| TC-API-001 | `GET /api/health` responde 200 con la estructura esperada | 1.4 | API | P1 | Pendiente |
-| TC-API-002 | `/api/health` no expone secretos ni datos internos | 1.4 | API / Seguridad | P1 | Pendiente |
-| TC-ERR-001 | Página 404 para rutas inexistentes | 1.4 | Funcional | P2 | Pendiente |
-| TC-ERR-002 | Error boundary raíz muestra el error sin detalles técnicos | 1.4 | Funcional | P2 | Pendiente |
-| TC-ERR-003 | Error boundary de `(app)` conserva la navegación | 1.4 | Funcional / Responsive | P2 | Pendiente |
-| TC-ERR-004 | `global-error` cubre un fallo del layout raíz | 1.4 | Funcional | P2 | Pendiente |
-| TC-THEME-001 | Tema claro, oscuro y sistema sin parpadeo | 1.3 | Funcional / Visual | P2 | Pendiente |
-| TC-THEME-002 | El selector de tema cambia, persiste y es accesible | 1.3 | Funcional / A11y | P2 | Pendiente |
-| TC-NAV-001 | Navegación responsive: barra inferior y lateral | 1.3 | Responsive | P1 | Pendiente |
-| TC-NAV-002 | Rutas principales y estado activo | 1.3 | Funcional | P2 | Pendiente |
-| TC-A11Y-001 | Navegación por teclado, skip link y foco visible | 1.3 | Accesibilidad | P1 | Pendiente |
-| TC-DESIGN-001 | `/design` responde 404 en producción | 1.3 | Seguridad / Funcional | P1 | Pendiente |
-| TC-CI-001 | El CI falla ante un error de lint | 1.1 | CI | P1 | Pendiente |
-| TC-CI-002 | El CI falla ante un error de tipos | 1.1 | CI | P1 | Pendiente |
+| TC-API-001 | `GET /api/health` responde 200 con la estructura esperada | 1.3 | API | P1 | Pasado (2026-12-07) |
+| TC-API-002 | `/api/health` no expone secretos ni datos internos | 1.3 | API / Seguridad | P1 | Pasado (2026-12-07) |
+| TC-ERR-001 | Página 404 para rutas inexistentes | 1.6 | Funcional | P2 | Pendiente |
+| TC-ERR-002 | Error boundary raíz muestra el error sin detalles técnicos | 1.6 | Funcional | P2 | Pendiente |
+| TC-ERR-003 | Error boundary de `(app)` conserva la navegación | 1.6 | Funcional / Responsive | P2 | Pendiente |
+| TC-ERR-004 | `global-error` cubre un fallo del layout raíz | 1.6 | Funcional | P2 | Pendiente |
+| TC-THEME-001 | Tema claro, oscuro y sistema sin parpadeo | 1.5 | Funcional / Visual | P2 | Pendiente |
+| TC-THEME-002 | El selector de tema cambia, persiste y es accesible | 1.5 | Funcional / A11y | P2 | Pendiente |
+| TC-NAV-001 | Navegación responsive: barra inferior y lateral | 1.5 | Responsive | P1 | Pendiente |
+| TC-NAV-002 | Rutas principales y estado activo | 1.5 | Funcional | P2 | Pendiente |
+| TC-A11Y-001 | Navegación por teclado, skip link y foco visible | 1.5 | Accesibilidad | P1 | Pendiente |
+| TC-DESIGN-001 | `/design` responde 404 en producción | 1.5 | Seguridad / Funcional | P1 | Pendiente |
+| TC-CI-001 | El CI falla ante un error de lint | 1.3 | CI | P1 | Pendiente |
+| TC-CI-002 | El CI falla ante un error de tipos | 1.3 | CI | P1 | Pendiente |
 
 ---
 
 ## TC-API-001 — `GET /api/health` responde 200 con la estructura esperada
 
-- **Historia de Jira:** Épica 1 · Historia 1.4 — Errores, logging y observabilidad.
+- **Historia de Jira:** Épica 1 · Historia 1.3 — CI/CD y entornos (LP-18).
 - **Tipo:** API / smoke.
 - **Prioridad:** P1.
 - **Precondiciones:** La app está levantada en local o staging; no se necesita sesión.
@@ -53,10 +63,10 @@ indique local o producción. En todos los casos se anota el `commit` que devuelv
 
 | # | Acción | Resultado esperado del paso |
 | --- | --- | --- |
-| 1 | Ejecutar `curl -sS -D /tmp/opencode/health.headers -o /tmp/opencode/health.json "$BASE_URL/api/health"`. | El comando termina sin error. |
-| 2 | Revisar la primera línea de `/tmp/opencode/health.headers`. | Incluye `200`. |
-| 3 | Revisar `content-type` en `/tmp/opencode/health.headers`. | Incluye `application/json`. |
-| 4 | Ejecutar `cat /tmp/opencode/health.json`. | Devuelve un objeto JSON con exactamente las claves `status`, `environment`, `commit` y `timestamp`. |
+| 1 | Ejecutar `mkdir -p /tmp/qa && curl -sS -D /tmp/qa/health.headers -o /tmp/qa/health.json "$BASE_URL/api/health"`. | El comando termina sin error. |
+| 2 | Revisar la primera línea de `/tmp/qa/health.headers`. | Incluye `200`. |
+| 3 | Revisar `content-type` en `/tmp/qa/health.headers`. | Incluye `application/json`. |
+| 4 | Ejecutar `cat /tmp/qa/health.json`. | Devuelve un objeto JSON con exactamente las claves `status`, `environment`, `commit` y `timestamp`. |
 | 5 | Comprobar los valores. | `status` es `"ok"`; `environment` es `"local"`, `"preview"` o `"production"`; `commit` es `null` o 7 caracteres hexadecimales; `timestamp` es una fecha ISO 8601 reciente. |
 | 6 | Repetir la petición dos veces con 2 segundos de diferencia. | El `timestamp` cambia; la respuesta no se sirve desde caché. |
 
@@ -65,15 +75,18 @@ con el entorno. No hay claves adicionales.
 
 **¿Automatizable?** Sí. Test de route handler con Vitest o petición de Playwright.
 
-**Estado:** Pendiente.
+**Estado:** Pasado (2026-12-07).
 
-**Evidencia:** —
+**Evidencia:** Ejecutado el 2026-12-07 con `curl` desde Zen Browser en Arch Linux,
+commit `7e0a4ee`. Archivos:
+[`TC-API-001-health.json`](../evidence/TC-API-001-health.json) y
+[`TC-API-001-health-headers.txt`](../evidence/TC-API-001-health-headers.txt).
 
 ---
 
 ## TC-API-002 — `/api/health` no expone secretos ni datos internos
 
-- **Historia de Jira:** Épica 1 · Historia 1.4 — Errores, logging y observabilidad.
+- **Historia de Jira:** Épica 1 · Historia 1.3 — CI/CD y entornos (LP-18).
 - **Tipo:** API / Seguridad.
 - **Prioridad:** P1.
 - **Precondiciones:** TC-API-001 ejecutado; acceso a la respuesta de `/api/health`.
@@ -84,7 +97,7 @@ con el entorno. No hay claves adicionales.
 
 | # | Acción | Resultado esperado del paso |
 | --- | --- | --- |
-| 1 | Guardar la respuesta en `/tmp/opencode/health.json`. | Archivo disponible. |
+| 1 | Ejecutar `mkdir -p /tmp/qa` y guardar la respuesta en `/tmp/qa/health.json`. | Archivo disponible. |
 | 2 | Buscar nombres de variables sensibles: `DATABASE_URL`, `RAWG_API_KEY`, `SENTRY_AUTH_TOKEN`, `SUPABASE_SERVICE_ROLE`, `SUPABASE_SECRET`, `POSTGRES_URL`. | No aparece ninguno. |
 | 3 | Buscar patrones de conexión y tokens: `postgres://`, `postgresql://`, `sb_secret_`, `sb_publishable_`, `sentry.io`, `Bearer `. | No aparece ninguno. |
 | 4 | Comparar el cuerpo con los valores de `.env.local` que sean secretos. | Ningún valor secreto aparece en el cuerpo ni en las cabeceras. |
@@ -97,15 +110,22 @@ con el entorno. No hay claves adicionales.
 **¿Automatizable?** Sí. Test que compare las claves exactas y busque patrones prohibidos
 en cuerpo y cabeceras.
 
-**Estado:** Pendiente.
+**Estado:** Pasado (2026-12-07).
 
-**Evidencia:** — (nunca adjuntar valores reales de secretos).
+**Evidencia:** Ejecutado el 2026-12-07 con `curl` desde Zen Browser en Arch Linux,
+commit `7e0a4ee`. Archivos:
+[`TC-API-001-health.json`](../evidence/TC-API-001-health.json) y
+[`TC-API-001-health-headers.txt`](../evidence/TC-API-001-health-headers.txt). No se
+adjuntaron valores reales de secretos.
+
+**Limitación:** el `SENTRY_AUTH_TOKEN` comparado es el local; si el de Vercel es
+distinto, esa comparación concreta no lo cubre (la búsqueda por patrones sí aplica).
 
 ---
 
 ## TC-ERR-001 — Página 404 para rutas inexistentes
 
-- **Historia de Jira:** Épica 1 · Historia 1.4 — Errores, logging y observabilidad.
+- **Historia de Jira:** Épica 1 · Historia 1.6 — Errores y logging (LP-21).
 - **Tipo:** Funcional / smoke.
 - **Prioridad:** P2.
 - **Precondiciones:** App accesible en local o staging.
@@ -136,7 +156,7 @@ camino claro de vuelta al diario.
 
 ## TC-ERR-002 — Error boundary raíz muestra el error sin detalles técnicos
 
-- **Historia de Jira:** Épica 1 · Historia 1.4 — Errores, logging y observabilidad.
+- **Historia de Jira:** Épica 1 · Historia 1.6 — Errores y logging (LP-21).
 - **Tipo:** Funcional.
 - **Prioridad:** P2.
 - **Precondiciones:** Repo local; se puede crear un fixture temporal y eliminarlo
@@ -147,6 +167,8 @@ camino claro de vuelta al diario.
 
 ```tsx
 // src/app/qa-error-root/page.tsx — temporal, eliminar al terminar
+export const dynamic = "force-dynamic";
+
 export default function QaErrorRootPage() {
   throw new Error("QA: error de prueba del boundary raíz")
 }
@@ -181,7 +203,7 @@ ruta de prueba solo en desarrollo, pero no se añade en esta entrega.
 
 ## TC-ERR-003 — Error boundary de `(app)` conserva la navegación
 
-- **Historia de Jira:** Épica 1 · Historia 1.4 — Errores, logging y observabilidad.
+- **Historia de Jira:** Épica 1 · Historia 1.6 — Errores y logging (LP-21).
 - **Tipo:** Funcional / Responsive.
 - **Prioridad:** P2.
 - **Precondiciones:** Repo local; fixture temporal dentro de `(app)`.
@@ -191,6 +213,8 @@ ruta de prueba solo en desarrollo, pero no se añade en esta entrega.
 
 ```tsx
 // src/app/(app)/qa-error-app/page.tsx — temporal, eliminar al terminar
+export const dynamic = "force-dynamic";
+
 export default function QaErrorAppPage() {
   throw new Error("QA: error de prueba del boundary de la app")
 }
@@ -222,7 +246,7 @@ shell, sin perder la navegación, y el mensaje técnico no se filtra.
 
 ## TC-ERR-004 — `global-error` cubre un fallo del layout raíz
 
-- **Historia de Jira:** Épica 1 · Historia 1.4 — Errores, logging y observabilidad.
+- **Historia de Jira:** Épica 1 · Historia 1.6 — Errores y logging (LP-21).
 - **Tipo:** Funcional.
 - **Prioridad:** P2.
 - **Precondiciones:** Repo local; se modifica temporalmente `src/app/layout.tsx` y se
@@ -256,7 +280,7 @@ en español, con tema y sin detalles técnicos.
 
 ## TC-THEME-001 — Tema claro, oscuro y sistema sin parpadeo
 
-- **Historia de Jira:** Épica 1 · Historia 1.3 — Sistema de diseño.
+- **Historia de Jira:** Épica 1 · Historia 1.5 — Sistema de diseño (LP-20).
 - **Tipo:** Funcional / Visual.
 - **Prioridad:** P2.
 - **Precondiciones:** Navegador con DevTools; `localStorage` limpio; app local o staging.
@@ -288,7 +312,7 @@ ausencia de parpadeo se valida con grabación o inspección visual.
 
 ## TC-THEME-002 — El selector de tema cambia, persiste y es accesible
 
-- **Historia de Jira:** Épica 1 · Historia 1.3 — Sistema de diseño.
+- **Historia de Jira:** Épica 1 · Historia 1.5 — Sistema de diseño (LP-20).
 - **Tipo:** Funcional / Accesibilidad.
 - **Prioridad:** P2.
 - **Precondiciones:** `/diary` cargado; `localStorage` limpio.
@@ -320,7 +344,7 @@ persiste en `localStorage` y tiene nombre accesible y foco visible.
 
 ## TC-NAV-001 — Navegación responsive: barra inferior y lateral
 
-- **Historia de Jira:** Épica 1 · Historia 1.3 — Sistema de diseño.
+- **Historia de Jira:** Épica 1 · Historia 1.5 — Sistema de diseño (LP-20).
 - **Tipo:** Responsive.
 - **Prioridad:** P1.
 - **Precondiciones:** `/diary` cargado; DevTools responsive.
@@ -354,7 +378,7 @@ visibilidad y tamaños.
 
 ## TC-NAV-002 — Rutas principales y estado activo
 
-- **Historia de Jira:** Épica 1 · Historia 1.3 — Sistema de diseño.
+- **Historia de Jira:** Épica 1 · Historia 1.5 — Sistema de diseño (LP-20).
 - **Tipo:** Funcional / smoke.
 - **Prioridad:** P2.
 - **Precondiciones:** App cargada en `/diary`.
@@ -386,7 +410,7 @@ y marcan el destino activo; `/` redirige al diario.
 
 ## TC-A11Y-001 — Navegación por teclado, skip link y foco visible
 
-- **Historia de Jira:** Épica 1 · Historia 1.3 — Sistema de diseño.
+- **Historia de Jira:** Épica 1 · Historia 1.5 — Sistema de diseño (LP-20).
 - **Tipo:** Accesibilidad.
 - **Prioridad:** P1.
 - **Precondiciones:** `/diary` cargado; no usar el ratón durante la prueba.
@@ -420,12 +444,17 @@ manual.
 
 ## TC-DESIGN-001 — `/design` responde 404 en producción
 
-- **Historia de Jira:** Épica 1 · Historia 1.3 — Sistema de diseño.
+- **Historia de Jira:** Épica 1 · Historia 1.5 — Sistema de diseño (LP-20).
 - **Tipo:** Seguridad / Funcional.
 - **Prioridad:** P1.
 - **Precondiciones:** Acceso a staging y a producción, o capacidad de simular
   `VERCEL_ENV=production` en local.
 - **Datos de prueba:** `/design`, `/sentry-example-page`, `/api/sentry-example-api`.
+
+**Nota de alcance:** los pasos 3, 5 y 6 requieren que `main` tenga desplegadas
+`/design`, `/sentry-example-page` y `/api/sentry-example-api`. Hasta entonces, el caso
+no se puede completar y no debe marcarse como `Pasado`: un 404 de una ruta inexistente
+no valida el guard.
 
 **Pasos**
 
@@ -453,11 +482,11 @@ con `VERCEL_ENV` simulado.
 
 ## TC-CI-001 — El CI falla ante un error de lint
 
-- **Historia de Jira:** Épica 1 · Historia 1.1 — Repositorio y CI.
+- **Historia de Jira:** Épica 1 · Historia 1.3 — CI/CD y entornos (LP-18).
 - **Tipo:** CI.
 - **Prioridad:** P1.
-- **Precondiciones:** Repo con permisos para crear una rama temporal y abrir un PR;
-  GitHub Actions activo.
+- **Precondiciones:** Repo con permisos para crear una rama temporal y abrir un PR en
+  borrador; GitHub Actions activo.
 - **Datos de prueba:** Rama `qa/ci-lint-failure`.
 
 **Pasos**
@@ -466,11 +495,29 @@ con `VERCEL_ENV` simulado.
 | --- | --- | --- |
 | 1 | Crear una rama temporal desde la rama actual: `git switch -c qa/ci-lint-failure`. | Rama creada. |
 | 2 | Añadir `debugger;` al inicio de `src/app/page.tsx`. | El archivo cambia solo para la prueba. |
-| 3 | Ejecutar `pnpm lint`. | Falla con una regla de lint (por ejemplo, `no-debugger`). |
-| 4 | Hacer commit y push de la rama temporal; abrir un PR o usar el push para disparar el workflow. | GitHub Actions inicia el job `check`. |
+| 3 | Ejecutar `pnpm lint` antes de hacer commit. | Si `debugger;` no está activo, el comando puede salir con `0`; en ese caso aplicar el plan B de abajo. |
+| 4 | Con un error de lint confirmado, hacer commit y push de la rama temporal; abrir un PR **en borrador** contra `develop`. El CI no se dispara con un push suelto a una rama que no sea `main` o `develop`. | GitHub Actions inicia el job `check` en el PR. |
 | 5 | Esperar el resultado en Actions. | El job falla en el paso `pnpm lint`; los pasos siguientes no se ejecutan. |
 | 6 | Cerrar el PR y borrar la rama temporal. | No queda ninguna rama ni PR de prueba. |
 | 7 | Verificar que `develop` sigue con CI en verde. | El fallo fue solo de la rama temporal. |
+
+**Plan B si `debugger;` no falla:** retirar `debugger;` y crear
+`src/app/qa-lint-error/page.tsx` con una llamada condicional a `useState`;
+`react-hooks/rules-of-hooks` está configurado como error en `eslint-config-next`:
+
+```tsx
+"use client"
+
+import { useState } from "react"
+
+export default function QaLintErrorPage() {
+  if (process.env.NODE_ENV === "development") {
+    useState(0)
+  }
+
+  return null
+}
+```
 
 **Resultado esperado final:** Un error de lint hace que el CI falle y bloquee la fusión.
 
@@ -485,7 +532,7 @@ ejecuta al validar el workflow o cuando se cambie la configuración.
 
 ## TC-CI-002 — El CI falla ante un error de tipos
 
-- **Historia de Jira:** Épica 1 · Historia 1.1 — Repositorio y CI.
+- **Historia de Jira:** Épica 1 · Historia 1.3 — CI/CD y entornos (LP-18).
 - **Tipo:** CI.
 - **Prioridad:** P1.
 - **Precondiciones:** Igual que TC-CI-001.
@@ -498,7 +545,7 @@ ejecuta al validar el workflow o cuando se cambie la configuración.
 | 1 | Crear una rama temporal: `git switch -c qa/ci-type-failure`. | Rama creada. |
 | 2 | Añadir en un archivo `.ts` una asignación inválida, por ejemplo `const qa: number = "texto"`. | El archivo cambia solo para la prueba. |
 | 3 | Ejecutar `pnpm typecheck`. | Falla con un error de TypeScript. |
-| 4 | Hacer commit y push de la rama temporal; abrir un PR o usar el push. | GitHub Actions inicia el job `check`. |
+| 4 | Hacer commit y push de la rama temporal; abrir un PR **en borrador** contra `develop`. El CI no se dispara con un push suelto a una rama que no sea `main` o `develop`. | GitHub Actions inicia el job `check` en el PR. |
 | 5 | Esperar el resultado en Actions. | El job falla en el paso `pnpm typecheck`; no llega al build. |
 | 6 | Cerrar el PR y borrar la rama temporal. | No queda ninguna rama ni PR de prueba. |
 | 7 | Verificar que `develop` sigue con CI en verde. | El fallo fue solo de la rama temporal. |
