@@ -18,10 +18,12 @@ en esta matriz. Un caso solo pasa a `Pasado` cuando se ejecutó y tiene evidenci
 
 | Historia de Jira | Casos de prueba | Tipo | Estado | Última ejecución / evidencia |
 | --- | --- | --- | --- | --- |
-| Épica 1 · Historia 1.3 — CI/CD y entornos (LP-18) | `TC-API-001`, `TC-API-002`, `TC-CI-001`, `TC-CI-002` | API / CI | Pendiente | — |
+| Épica 1 · Historia 1.3 — CI/CD y entornos (LP-18) | `TC-API-001`, `TC-API-002`, `TC-CI-001`, `TC-CI-002` | API / CI | 1 Pasado / 3 Pendiente | 2026-12-07, commit `7e0a4ee`; TC-API-001 |
 | Épica 1 · Historia 1.4 — Modelo de datos y Supabase | Sin casos en esta entrega | Datos / RLS | No cubierto | Se cubrirá con migraciones y pruebas de RLS cuando existan |
 | Épica 1 · Historia 1.5 — Sistema de diseño (LP-20) | `TC-NAV-001`, `TC-NAV-002`, `TC-THEME-001`, `TC-THEME-002`, `TC-A11Y-001`, `TC-DESIGN-001` | Funcional / Responsive / A11y | Pendiente | — |
 | Épica 1 · Historia 1.6 — Errores y logging (LP-21) | `TC-ERR-001`, `TC-ERR-002`, `TC-ERR-003`, `TC-ERR-004` | Funcional / Seguridad | Pendiente | — |
+
+**Totales de la Épica 1:** 14 casos; 1 Pasado; 13 Pendiente; 0 Fallido; 0 Bloqueado.
 
 Archivo de casos: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fundamentos.md).
 
@@ -31,8 +33,8 @@ Archivo de casos: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fun
 | --- | --- | --- | --- | --- |
 | 2026-12-02 23:30 | Preview (`preview`) | `7e0a4ee` | Pasado con observaciones | [`runs/2026-12-02-smoke-staging.md`](./runs/2026-12-02-smoke-staging.md) |
 
-> El smoke test no marca como pasados los casos de la Épica 1. Los 14 casos siguen en
-> `Pendiente` hasta que se ejecuten y adjunten su evidencia.
+> El smoke test no marca como pasados los casos de la Épica 1. Estado actual: 1
+> `Pasado` y 13 `Pendiente`; solo se marca un caso con evidencia propia.
 
 ## Épica 16 — Base de QA (LP-88, esta entrega)
 
@@ -42,8 +44,8 @@ Archivo de casos: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fun
 | Épica 16 · Historia 16.2 — Plantillas de bug y caso | `docs/qa/bug-report-template.md`, `docs/qa/test-case-template.md` | Documentación | Entregado | Sin ejecución de pruebas |
 | Épica 16 · Historia 16.5 — Smoke, release y trazabilidad | `docs/qa/smoke-test.md`, `docs/qa/release-checklist.md`, `docs/qa/traceability-matrix.md` | Documentación | Entregado | Sin ejecución de pruebas |
 
-> Esta sección documenta los artefactos de QA; no son casos de prueba ejecutados. Los
-> casos de la Épica 1 siguen todos en `Pendiente`.
+> Esta sección documenta los artefactos de QA; no son casos de prueba ejecutados. De
+> los casos de la Épica 1, 1 está `Pasado` y 13 siguen `Pendiente`.
 
 ## Próximas historias
 
