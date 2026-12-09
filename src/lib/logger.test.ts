@@ -140,4 +140,24 @@ describe("logger", () => {
       },
     })
   })
+
+  it("redacta email, password y token_hash sin dejar rastro del valor", () => {
+    vi.stubEnv("NODE_ENV", "production")
+
+    logger.info("registro recibido", {
+      email: sensitiveMarker,
+      password: sensitiveMarker,
+      token_hash: sensitiveMarker,
+    })
+
+    const line = infoSpy.mock.calls[0]?.[0] as string
+    const entry = JSON.parse(line)
+
+    expect(entry.context).toEqual({
+      email: "[REDACTED]",
+      password: "[REDACTED]",
+      token_hash: "[REDACTED]",
+    })
+    expect(line).not.toContain(sensitiveMarker)
+  })
 })

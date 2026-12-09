@@ -3,6 +3,7 @@ const SENSITIVE_TERMS = [
   "passwd",
   "pwd",
   "token",
+  "email",
   "authorization",
   "cookie",
   "secret",

@@ -25,7 +25,7 @@ indique local o producción. En todos los casos se anota el `commit` que devuelv
 - **Fecha:** 2026-12-07 (hora de Colombia; los timestamps de la API están en UTC y por
   eso muestran 2026-12-08).
 - **Entorno:** staging.
-- **URL base:** `https://ludora-project-6dq2em916-andr3safks-projects.vercel.app`
+- **URL base:** `<staging-url>`
 - **Commit:** `7e0a4ee`.
 - **Navegador/herramienta:** Zen Browser en Arch Linux; las pruebas de API se hicieron
   con `curl` desde la terminal.

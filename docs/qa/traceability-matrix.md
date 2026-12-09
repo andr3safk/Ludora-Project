@@ -36,6 +36,19 @@ Archivo de casos: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fun
 > El smoke test no marca como pasados los casos de la Épica 1. Estado actual: 2
 > `Pasado` y 12 `Pendiente`; solo se marca un caso con evidencia propia.
 
+## Épica 2 — Registro y verificación de correo
+
+| Historia de Jira | Casos de prueba | Tipo | Estado | Última ejecución / evidencia |
+| --- | --- | --- | --- | --- |
+| Épica 2 · Historia 2.1 — Registro con verificación de correo (LP-22) | `TC-AUTH-001` a `TC-AUTH-020` | Funcional / E2E / Accesibilidad / Responsive / Seguridad | Pendiente | — |
+
+**Totales de la Épica 2:** 20 casos; 0 Pasado; 20 Pendiente; 0 Fallido; 0 Bloqueado.
+
+Archivo de casos: [`test-cases/epic-02-registro.md`](./test-cases/epic-02-registro.md).
+
+> La implementación de LP-22 ya está en el código, pero sus casos todavía no se
+> ejecutaron. No se marca ninguno como `Pasado` sin evidencia.
+
 ## Épica 16 — Base de QA (LP-88, esta entrega)
 
 | Historia de Jira | Entregable | Tipo | Estado | Notas |
@@ -49,12 +62,11 @@ Archivo de casos: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fun
 
 ## Próximas historias
 
-Cuando se implementen registro, login, agregar al diario, búsqueda en RAWG o
-estadísticas, añadir aquí:
+Cuando se implementen login, agregar al diario, búsqueda en RAWG o estadísticas,
+añadir aquí:
 
 | Historia de Jira | Casos de prueba | Tipo | Estado | Evidencia |
 | --- | --- | --- | --- | --- |
-| (pendiente) | `TC-AUTH-001` … | E2E / funcional | Pendiente | — |
 | (pendiente) | `TC-DIARY-001` … | E2E / funcional | Pendiente | — |
 
 ## Cómo actualizar esta matriz
