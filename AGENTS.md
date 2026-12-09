@@ -103,3 +103,18 @@ Fase 1 (MVP): fundamentos y CI, auth, catálogo/búsqueda de juegos, diario, res
 Luego: sesiones de juego, metas anuales, estadísticas y resumen anual, perfil público.
 Fase 2: listas, social, importaciones (Steam/CSV), PWA. Fase 3: películas y series.
 Prioridad actual: cerrar la Épica 1 (repo, CI/CD, modelo de datos, sistema de diseño).
+
+## Auth y correo
+
+- En servidor y en el proxy usa `getClaims()` para validar la sesión. Nunca confíes
+  en `getSession()`: solo lee la cookie y no verifica la firma.
+- Nunca pongas claves secretas ni la `service_role` de Supabase en el cliente. La
+  única clave pública es `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- No reveles si un correo existe: registro y reenvío usan mensajes neutros y el mismo
+  flujo exista o no la cuenta.
+- No registres PII (correo, contraseña, tokens, cookies) en logs ni en Sentry.
+- Valida siempre el parámetro `next` con `safeNextPath` antes de redirigir.
+- Las credenciales SMTP viven solo en el dashboard de Supabase; nunca en el repo, en
+  Vercel ni en un chat.
+- Todo cambio de auth o de correo actualiza `docs/auth.md` y `docs/email-setup.md`, y
+  trae sus casos de QA en `docs/qa/test-cases/`.

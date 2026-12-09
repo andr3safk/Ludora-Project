@@ -71,6 +71,41 @@ Si no está definida, Sentry usa `NODE_ENV`. Como Vercel compila también los
 Preview con `NODE_ENV=production`, sin esta variable staging y producción
 aparecerían en el mismo entorno de Sentry.
 
+## Configuración manual de Supabase Auth y SMTP
+
+LP-22 **no añade variables de entorno nuevas**. El registro usa las mismas variables
+públicas de Supabase (`NEXT_PUBLIC_SUPABASE_URL` y
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`); la configuración de auth y correo vive en el
+dashboard de Supabase y en Brevo.
+
+En **Authentication → URL Configuration**:
+
+- **Site URL:** `<staging-url>`, sin ruta al final. En local, `http://localhost:3000`.
+- **Redirect URLs:** `http://localhost:3000/**`, `<staging-url>/**` y
+  `https://*-<team-slug>.vercel.app/**`. No usar `https://*.vercel.app/**`.
+- Si **Site URL** incluye una ruta (por ejemplo `<staging-url>/diary`), el enlace del
+  correo termina en `/diary/auth/confirm` y devuelve 404.
+
+En **Authentication → Sign In / Providers → Email**:
+
+- **Confirm email:** ON.
+- **Longitud mínima de contraseña:** 8.
+
+En **Authentication → Emails → SMTP Settings**:
+
+- Configurar el SMTP propio de Brevo con las credenciales del dashboard. No se
+  guardan en el repositorio, en Vercel ni en este documento; la guía está en
+  [`docs/email-setup.md`](./email-setup.md).
+- Verificar el remitente en Brevo antes de enviar.
+- Revisar **Rate Limits**: con SMTP propio, Supabase parte de 30 correos por hora
+  (ajustable).
+
+La configuración de producción usará el dominio real (`<dominio>`) cuando exista. No
+se documentan valores reales de staging ni credenciales.
+
+El flujo técnico, las reglas de username y la validación de `next` están en
+[`docs/auth.md`](./auth.md).
+
 ## Observabilidad
 
 Sentry, el logger de servidor y el formato de errores de API se documentan en

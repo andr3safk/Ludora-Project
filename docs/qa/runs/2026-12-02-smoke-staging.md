@@ -1,9 +1,9 @@
 # Informe de smoke test — staging — 2026-12-02
 
 **Resultado:** Pasado con observaciones no bloqueantes.
-**Ejecutor:** Andrés Carrillo.
+**Ejecutor:** Responsable de QA.
 **Entorno:** Vercel Preview (staging).
-**URL:** `https://ludora-project-6dq2em916-andr3safks-projects.vercel.app/diary`
+**URL:** `<staging-url>/diary`
 **Commit desplegado:** `7e0a4ee`
 **Health:** `status: "ok"`, `environment: "preview"`, `timestamp: "2026-12-03T04:45:42.407Z"`.
 **Fecha local reportada:** 2026-12-02, 23:30.
@@ -36,7 +36,7 @@ La carpeta de capturas creada por el ejecutor está en
 | [Error de prueba enviado](../../Capturas%20QA/Error_de_prueba_enviado.png) | La página de ejemplo confirma que el error de servidor se envió a Sentry. |
 | [Errores en Sentry](../../Capturas%20QA/Errores_sentry.png) | Lista de eventos de prueba: backend y frontend. |
 | [Error de backend](../../Capturas%20QA/Error_prueba_backend.png) | Evento de servidor con `environment: preview`, release `7e0a4ee801c3` y stack trace al archivo fuente. |
-| [Error de frontend](../../Capturas%20QA/Error_prueba_frontend.png) | Evento de cliente con `environment: preview`, URL de staging y stack trace al archivo fuente. |
+| [Error de frontend](../../Capturas%20QA/Error_prueba_frontend.png) | Evento de cliente con `environment: preview`, URL de staging (redactada en la captura) y stack trace al archivo fuente. |
 | [uBlock activo](../../Capturas%20QA/Addblock_activo.png) | Con uBlock Origin activo, la página muestra “No se pudo conectar con Sentry”. |
 | [uBlock inactivo](../../Capturas%20QA/Addblock_innactivo.png) | Con uBlock Origin desactivado, la página vuelve a funcionar con normalidad. |
 
