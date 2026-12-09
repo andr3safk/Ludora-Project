@@ -8,6 +8,13 @@
       "when": 1795751994129,
       "tag": "0000_smooth_omega_sentinel",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796784542625,
+      "tag": "0001_auth-users-profile-trigger",
+      "breakpoints": true
     }
   ]
 }
