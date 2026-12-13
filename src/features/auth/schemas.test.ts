@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { fieldErrorsFromZod, registerSchema } from "./schemas";
+import {
+  fieldErrorsFromZod,
+  loginFieldErrorsFromZod,
+  loginSchema,
+  registerSchema,
+} from "./schemas";
 
 const validInput = {
   email: "player@example.com",
@@ -188,5 +193,83 @@ describe("registerSchema", () => {
     expect(errors.email).toBeDefined();
     expect(errors.username).toBeDefined();
     expect(errors.password).toBeDefined();
+  });
+});
+
+describe("loginSchema", () => {
+  it("acepta una contraseña de un solo carácter", () => {
+    const result = loginSchema.safeParse({
+      email: "player@example.com",
+      password: "x",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rechaza una contraseña vacía", () => {
+    const result = loginSchema.safeParse({
+      email: "player@example.com",
+      password: "",
+    });
+    const errors = result.success ? {} : loginFieldErrorsFromZod(result.error);
+
+    expect(result.success).toBe(false);
+    expect(errors.password).toBe("Escribe tu contraseña.");
+  });
+
+  it("acepta hasta 72 caracteres y rechaza 73", () => {
+    const base = { email: "player@example.com" };
+
+    expect(
+      loginSchema.safeParse({ ...base, password: "a".repeat(72) }).success,
+    ).toBe(true);
+
+    const tooLong = loginSchema.safeParse({
+      ...base,
+      password: "a".repeat(73),
+    });
+    const errors = tooLong.success
+      ? {}
+      : loginFieldErrorsFromZod(tooLong.error);
+
+    expect(tooLong.success).toBe(false);
+    expect(errors.password).toBe(
+      "La contraseña no puede tener más de 72 caracteres.",
+    );
+  });
+
+  it("normaliza el correo igual que el registro", () => {
+    const result = loginSchema.safeParse({
+      email: "  PLAYER@Example.COM ",
+      password: "x",
+    });
+
+    expect(result.success).toBe(true);
+
+    if (result.success) {
+      expect(result.data.email).toBe("player@example.com");
+    }
+  });
+
+  it("rechaza un correo inválido", () => {
+    const result = loginSchema.safeParse({
+      email: "no-es-un-correo",
+      password: "x",
+    });
+    const errors = result.success ? {} : loginFieldErrorsFromZod(result.error);
+
+    expect(result.success).toBe(false);
+    expect(errors.email).toBe("Escribe un correo electrónico válido.");
+  });
+
+  it("solo devuelve errores de email y password", () => {
+    const result = loginSchema.safeParse({
+      email: "no-es-un-correo",
+      password: "",
+      username: "",
+    });
+    const errors = result.success ? {} : loginFieldErrorsFromZod(result.error);
+
+    expect(Object.keys(errors).sort()).toEqual(["email", "password"]);
   });
 });

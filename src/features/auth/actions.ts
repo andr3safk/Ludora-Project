@@ -16,13 +16,27 @@ import {
   RESEND_COOLDOWN_SECONDS,
 } from "./cookies";
 import {
+  mapSignInError,
   mapSignUpError,
+  GENERIC_SIGN_IN_MESSAGE,
   RESEND_NEUTRAL_MESSAGE,
   type SignUpErrorResult,
 } from "./errors";
+import { safeNextPath } from "./next-path";
 import { getRequestOrigin } from "./origin";
-import { fieldErrorsFromZod, registerSchema } from "./schemas";
-import type { RegisterState, RegisterValues, ResendState } from "./types";
+import {
+  fieldErrorsFromZod,
+  loginFieldErrorsFromZod,
+  loginSchema,
+  registerSchema,
+} from "./schemas";
+import type {
+  LoginState,
+  LoginValues,
+  RegisterState,
+  RegisterValues,
+  ResendState,
+} from "./types";
 
 function readFormValue(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -40,11 +54,25 @@ function cookieOptions(maxAge: number) {
   };
 }
 
+type CookieStore = Awaited<ReturnType<typeof cookies>>;
+
+function clearCookie(cookieStore: CookieStore, name: string): void {
+  cookieStore.set(name, "", cookieOptions(0));
+}
+
 function logUnexpectedError(stage: string): void {
   logger.error(
     "Error inesperado en la autenticación",
     new Error("Error inesperado en la autenticación"),
     { stage },
+  );
+}
+
+function logSignInUnexpectedError(): void {
+  logger.error(
+    "Error inesperado al iniciar sesión",
+    new Error("Error inesperado al iniciar sesión"),
+    { stage: "sign-in" },
   );
 }
 
@@ -100,6 +128,176 @@ async function completeRegistration(email: string): Promise<RegisterState> {
   );
 
   redirect("/register/check-email");
+}
+
+export async function loginAction(
+  prevState: LoginState,
+  formData: FormData,
+): Promise<LoginState> {
+  void prevState;
+
+  const values: LoginValues = {
+    email: readFormValue(formData, "email"),
+  };
+  const next = safeNextPath(readFormValue(formData, "next"), "/diary");
+
+  const parsed = loginSchema.safeParse({
+    ...values,
+    password: readFormValue(formData, "password"),
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      fieldErrors: loginFieldErrorsFromZod(parsed.error),
+      values,
+    };
+  }
+
+  const { email, password } = parsed.data;
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      const mapped = mapSignInError(error);
+
+      switch (mapped.kind) {
+        case "invalid-credentials":
+          logger.warn("Intento de inicio de sesión rechazado", {
+            stage: "sign-in",
+            reason: "invalid-credentials",
+          });
+
+          return {
+            ok: false,
+            fieldErrors: {},
+            formError: mapped.message,
+            values,
+          };
+        case "rate-limit":
+          logger.warn("Límite de intentos de inicio de sesión alcanzado", {
+            stage: "sign-in",
+            reason: "rate-limit",
+          });
+
+          return {
+            ok: false,
+            fieldErrors: {},
+            formError: mapped.message,
+            values,
+          };
+        case "email-not-confirmed": {
+          // El guardado del correo pendiente es una comodidad para la pantalla
+          // de reenvío: si falla, el usuario igual debe ver el mensaje
+          // específico en vez del error genérico.
+          try {
+            const cookieStore = await cookies();
+
+            cookieStore.set(
+              PENDING_EMAIL_COOKIE,
+              email,
+              cookieOptions(PENDING_EMAIL_MAX_AGE),
+            );
+          } catch {
+            logger.warn(
+              "No se pudo guardar el correo pendiente de verificación",
+              { stage: "sign-in" },
+            );
+          }
+
+          return {
+            ok: false,
+            fieldErrors: {},
+            formError: mapped.message,
+            values,
+            emailNotConfirmed: true,
+          };
+        }
+        default:
+          logSignInUnexpectedError();
+
+          return {
+            ok: false,
+            fieldErrors: {},
+            formError: GENERIC_SIGN_IN_MESSAGE,
+            values,
+          };
+      }
+    }
+  } catch {
+    logSignInUnexpectedError();
+
+    return {
+      ok: false,
+      fieldErrors: {},
+      formError: GENERIC_SIGN_IN_MESSAGE,
+      values,
+    };
+  }
+
+  try {
+    const cookieStore = await cookies();
+
+    clearCookie(cookieStore, PENDING_EMAIL_COOKIE);
+    clearCookie(cookieStore, RESEND_AT_COOKIE);
+  } catch {
+    logger.warn("No se pudieron limpiar las cookies de verificación", {
+      stage: "sign-in",
+    });
+  }
+
+  // `redirect` lanza una excepción interna de Next; queda fuera del try/catch
+  // para que no se confunda con un fallo del inicio de sesión.
+  redirect(next);
+}
+
+/**
+ * Cierra la sesión local y borra las cookies de Supabase aunque la revocación
+ * remota falle. Un access token ya emitido sigue siendo válido hasta expirar;
+ * esto solo impide que el navegador lo reutilice.
+ */
+export async function logoutAction(): Promise<void> {
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+
+    if (error) {
+      logger.warn("No se pudo revocar la sesión de Supabase", {
+        stage: "sign-out",
+      });
+    }
+  } catch {
+    logger.warn("No se pudo revocar la sesión de Supabase", {
+      stage: "sign-out",
+    });
+  }
+
+  try {
+    const cookieStore = await cookies();
+
+    for (const cookie of cookieStore.getAll()) {
+      if (
+        cookie.name.startsWith("sb-") &&
+        cookie.name.includes("-auth-token")
+      ) {
+        clearCookie(cookieStore, cookie.name);
+      }
+    }
+
+    clearCookie(cookieStore, PENDING_EMAIL_COOKIE);
+    clearCookie(cookieStore, RESEND_AT_COOKIE);
+  } catch {
+    logger.warn("No se pudieron limpiar las cookies de sesión", {
+      stage: "sign-out",
+    });
+  }
+
+  redirect("/login");
 }
 
 export async function registerAction(
