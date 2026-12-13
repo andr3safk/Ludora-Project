@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { registerAction } from "@/features/auth/actions"
+import { FormErrorSummary } from "@/features/auth/components/form-error-summary"
+import { PasswordField } from "@/features/auth/components/password-field"
 import { fieldErrorsFromZod, registerSchema } from "@/features/auth/schemas"
 import {
   initialRegisterState,
@@ -37,7 +39,6 @@ export function RegisterForm() {
     state: RegisterState
     fields: Partial<Record<RegisterField, boolean>>
   } | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
 
   const emailRef = useRef<HTMLInputElement>(null)
   const usernameRef = useRef<HTMLInputElement>(null)
@@ -116,7 +117,6 @@ export function RegisterForm() {
   const errorMessages = FIELD_ORDER.map((field) => fieldErrors[field]).filter(
     (message): message is string => Boolean(message),
   )
-  const hasErrors = Boolean(state.formError) || errorMessages.length > 0
 
   return (
     <form
@@ -126,22 +126,10 @@ export function RegisterForm() {
       aria-busy={pending}
       className="space-y-5"
     >
-      {hasErrors ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm"
-        >
-          <p className="font-medium text-destructive">
-            Revisa los datos del formulario.
-          </p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-destructive">
-            {state.formError ? <li>{state.formError}</li> : null}
-            {errorMessages.map((message) => (
-              <li key={message}>{message}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <FormErrorSummary
+        formError={state.formError}
+        messages={errorMessages}
+      />
 
       <div className="grid gap-2">
         <Label htmlFor="email">Correo electrónico</Label>
@@ -203,47 +191,18 @@ export function RegisterForm() {
         ) : null}
       </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="password">Contraseña</Label>
-        <div className="relative">
-          <Input
-            ref={passwordRef}
-            id="password"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            autoComplete="new-password"
-            value={values.password}
-            onChange={(event) => updateValue("password", event.target.value)}
-            onBlur={() => validateField("password")}
-            aria-invalid={Boolean(fieldErrors.password)}
-            aria-describedby={
-              fieldErrors.password
-                ? "password-help password-error"
-                : "password-help"
-            }
-            className="h-11 pr-20 text-base md:text-base"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((current) => !current)}
-            aria-pressed={showPassword}
-            aria-controls="password"
-            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-            className="absolute inset-y-0 right-0 flex min-h-11 items-center rounded-r-4xl px-3 text-sm font-medium text-link outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring"
-          >
-            {showPassword ? "Ocultar" : "Mostrar"}
-          </button>
-        </div>
-        <p id="password-help" className="text-sm text-muted-foreground">
-          De 8 a 72 caracteres. No puede ser igual a tu correo ni a tu nombre
-          de usuario.
-        </p>
-        {fieldErrors.password ? (
-          <p id="password-error" className="text-sm text-destructive">
-            {fieldErrors.password}
-          </p>
-        ) : null}
-      </div>
+      <PasswordField
+        id="password"
+        name="password"
+        label="Contraseña"
+        inputRef={passwordRef}
+        value={values.password}
+        onChange={(value) => updateValue("password", value)}
+        onBlur={() => validateField("password")}
+        autoComplete="new-password"
+        help="De 8 a 72 caracteres. No puede ser igual a tu correo ni a tu nombre de usuario."
+        error={fieldErrors.password}
+      />
 
       <Button
         type="submit"
