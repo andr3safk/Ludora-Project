@@ -36,18 +36,22 @@ Archivo de casos: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fun
 > El smoke test no marca como pasados los casos de la Épica 1. Estado actual: 2
 > `Pasado` y 12 `Pendiente`; solo se marca un caso con evidencia propia.
 
-## Épica 2 — Registro y verificación de correo
+## Épica 2 — Registro, verificación, login y sesión
 
 | Historia de Jira | Casos de prueba | Tipo | Estado | Última ejecución / evidencia |
 | --- | --- | --- | --- | --- |
 | Épica 2 · Historia 2.1 — Registro con verificación de correo (LP-22) | `TC-AUTH-001` a `TC-AUTH-020` | Funcional / E2E / Accesibilidad / Responsive / Seguridad | Pendiente | — |
+| Épica 2 · Historia 2.2 — Login, sesión y rutas privadas (LP-23) | `TC-AUTH-021` a `TC-AUTH-039` | Funcional / Seguridad / E2E / Accesibilidad / Responsive | Pendiente | — |
 
-**Totales de la Épica 2:** 20 casos; 0 Pasado; 20 Pendiente; 0 Fallido; 0 Bloqueado.
+**Totales de la Épica 2:** 39 casos; 0 Pasado; 39 Pendiente; 0 Fallido; 0 Bloqueado.
 
-Archivo de casos: [`test-cases/epic-02-registro.md`](./test-cases/epic-02-registro.md).
+Archivos de casos:
 
-> La implementación de LP-22 ya está en el código, pero sus casos todavía no se
-> ejecutaron. No se marca ninguno como `Pasado` sin evidencia.
+- [`test-cases/epic-02-registro.md`](./test-cases/epic-02-registro.md)
+- [`test-cases/epic-02-login.md`](./test-cases/epic-02-login.md)
+
+> Las implementaciones de LP-22 y LP-23 ya están en el código, pero sus casos todavía
+> no se ejecutaron con evidencia. No se marca ninguno como `Pasado` sin evidencia.
 
 ## Épica 16 — Base de QA (LP-88, esta entrega)
 
@@ -62,8 +66,7 @@ Archivo de casos: [`test-cases/epic-02-registro.md`](./test-cases/epic-02-regist
 
 ## Próximas historias
 
-Cuando se implementen login, agregar al diario, búsqueda en RAWG o estadísticas,
-añadir aquí:
+Cuando se implementen agregar al diario, búsqueda en RAWG o estadísticas, añadir aquí:
 
 | Historia de Jira | Casos de prueba | Tipo | Estado | Evidencia |
 | --- | --- | --- | --- | --- |

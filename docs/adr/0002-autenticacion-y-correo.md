@@ -98,7 +98,7 @@ cubre el criterio de LP-22 completo, incluidas las variantes en español (`sopor
 | El flujo PKCE falla si el enlace se abre en otro navegador | Documentar la limitación; migrar la plantilla a `token_hash`; permitir solicitar un enlace nuevo. |
 | El trigger falla si el alta no envía `username` (por ejemplo, desde el dashboard) | La app siempre lo envía; al crear usuarios a mano, añadir el metadata; el fallo revierte el alta. |
 | La SMTP key se filtra | Revocarla en Brevo, generar otra y actualizarla en Supabase; nunca guardarla en el repo. |
-| Las rutas privadas todavía no exigen sesión | La protección de `/diary` llega con el login de la historia 2.2; hasta entonces no se considera una barrera de acceso. |
+| Las rutas privadas todavía no exigen sesión | Implementado en la historia 2.2; ver [ADR 0003](./0003-proteccion-de-rutas-y-sesion.md). |
 | Dependencia de Supabase Auth y Brevo | Mantener el flujo documentado y probar la entrega en staging antes de cada release. |
 
 ## Cuándo revisar esta decisión
@@ -106,7 +106,7 @@ cubre el criterio de LP-22 completo, incluidas las variantes en español (`sopor
 - Antes de invitar a personas fuera del círculo cercano (remitente dedicado).
 - Antes de publicar producción o configurar un dominio propio (SPF, DKIM, DMARC).
 - Si se supera la cuota de Brevo o el rate limit de Supabase.
-- Si se añaden login, recuperación de contraseña, OAuth o cierre de sesión (historia 2.2).
+- Si se revisa la protección de rutas o el cierre de sesión (ver [ADR 0003](./0003-proteccion-de-rutas-y-sesion.md)).
 - Si Supabase cambia el flujo de confirmación o la plantilla de correo.
 - Si cambia la ruta pública `/@username` o la lista de usernames reservados.
 - En una revisión de seguridad o al cerrar la fase 1.

@@ -73,8 +73,8 @@ sin haberla comprobado.
       esperado.
 - [ ] `/design` devuelve `404` en Production.
 - [ ] `/sentry-example-page` y `/api/sentry-example-api` devuelven `404` en Production.
-- [ ] Smoke test de producción pasado: `/`, `/diary`, `/search`, `/stats`, `/profile`,
-      404, tema y responsive.
+- [ ] Smoke test de producción pasado con una cuenta de prueba: login, `/diary`,
+      `/search`, `/stats`, `/profile`, logout, 404, tema y responsive.
 
 ## 8. Post-release
 

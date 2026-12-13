@@ -24,18 +24,23 @@ despliegue está sano.
 - [ ] `commit` coincide con el commit desplegado (7 caracteres).
 - [ ] La respuesta de `/api/health` no incluye secretos, stack traces ni claves
       distintas de `status`, `environment`, `commit` y `timestamp`.
-- [ ] `/` redirige a `/diary`.
+- [ ] Sin sesión, `/` redirige a `/diary` y `/diary` encadena a `/login?next=...`.
 
-## 2. Navegación principal (2 min)
+## 2. Login, sesión y navegación privada (3 min)
 
+- [ ] `/login` carga con los campos «Correo electrónico» y «Contraseña».
+- [ ] Iniciar sesión con la cuenta de prueba de staging lleva a `/diary`.
 - [ ] `/diary` carga y muestra el estado vacío “Aún no has agregado nada”.
 - [ ] El enlace “Buscar juegos” del estado vacío lleva a `/search`.
 - [ ] `/search`, `/stats` y `/profile` cargan sin error y muestran su título.
 - [ ] La navegación marca la sección activa con `aria-current="page"`.
+- [ ] Con sesión, `/login` y `/register` redirigen a `/diary`.
+- [ ] Cerrar sesión desde la barra lateral o `/profile` lleva a `/login` y `/diary`
+      vuelve a pedir sesión.
 - [ ] Una ruta inexistente, por ejemplo `/smoke-inexistente`, muestra la 404 de Ludora.
-- [ ] “Volver al diario” de la 404 lleva a `/diary`.
+- [ ] “Volver al diario” de la 404 lleva a `/diary` (con sesión).
 
-## 3. Tema y responsive (3 min)
+## 3. Tema y responsive (2 min)
 
 - [ ] A 360 px se ve el header móvil y la barra inferior con cuatro destinos.
 - [ ] A 360 px el último contenido no queda tapado por la barra inferior.
