@@ -23,6 +23,30 @@ export const initialRegisterState: RegisterState = {
   },
 };
 
+export type LoginField = "email" | "password";
+
+export type LoginFieldErrors = Partial<Record<LoginField, string>>;
+
+export type LoginValues = {
+  email: string;
+};
+
+export type LoginState = {
+  ok: boolean;
+  fieldErrors: LoginFieldErrors;
+  formError?: string;
+  values: LoginValues;
+  emailNotConfirmed?: boolean;
+};
+
+export const initialLoginState: LoginState = {
+  ok: false,
+  fieldErrors: {},
+  values: {
+    email: "",
+  },
+};
+
 export type ResendState = {
   ok: boolean;
   message: string;

@@ -32,9 +32,9 @@ críticos ni altos abiertos.
 
 ### Qué no se prueba en esta entrega
 
-- Registro: ya está implementado en LP-22, pero sus 20 casos siguen `Pendiente` y no
-  se consideran probados en esta entrega. Login, recuperación de contraseña y cierre de
-  sesión: aún no existen.
+- Registro (LP-22) y login/sesión (LP-23): ya están implementados, pero sus casos
+  siguen `Pendiente` y no se consideran probados en esta entrega. Recuperación de
+  contraseña y login social: aún no existen.
 - Crear, editar o borrar entradas del diario: aún no existen.
 - Búsqueda real en RAWG, caché y límites de la API: aún no está integrada.
 - Estadísticas con datos reales, resumen anual, listas, social, importaciones y PWA.
@@ -80,7 +80,7 @@ visual o la accesibilidad importan.
 | Tipo | Herramienta | Qué cubre | Cuándo |
 | --- | --- | --- | --- |
 | Unitaria | Vitest | Helpers, validación de entorno, logger, errores de API, redacción de datos | En cada PR y en local |
-| E2E | Playwright | Flujos críticos: registro (implementado en LP-22; sus casos siguen pendientes), login y agregar al diario cuando existan; navegación y 404 cuando se cree la infraestructura | Antes de release y en los flujos críticos |
+| E2E | Playwright | Flujos críticos: registro y login (implementados; sus casos siguen pendientes), agregar al diario cuando exista; navegación y 404 cuando se cree la infraestructura | Antes de release y en los flujos críticos |
 | Smoke | Manual | Que el despliegue de staging responde y lo esencial sigue en pie | Después de cada despliegue a staging |
 | Regresión | Manual + E2E | Lo ya construido que puede romperse con un cambio | Antes de pasar a `main` |
 | Exploratoria | Manual | Riesgos, UX, estados raros y combinaciones no previstas | Por historia o al cerrar una épica |
@@ -236,6 +236,7 @@ Las métricas se registran por release. Un caso no ejecutado no cuenta como pasa
 - Plantilla de caso: [`test-case-template.md`](./test-case-template.md)
 - Casos de la Épica 1: [`test-cases/epic-01-fundamentos.md`](./test-cases/epic-01-fundamentos.md)
 - Casos de la Épica 2 (registro): [`test-cases/epic-02-registro.md`](./test-cases/epic-02-registro.md)
+- Casos de la Épica 2 (login y sesión): [`test-cases/epic-02-login.md`](./test-cases/epic-02-login.md)
 - Smoke test: [`smoke-test.md`](./smoke-test.md)
 - Checklist de release: [`release-checklist.md`](./release-checklist.md)
 - Matriz de trazabilidad: [`traceability-matrix.md`](./traceability-matrix.md)

@@ -108,6 +108,17 @@ Prioridad actual: cerrar la Épica 1 (repo, CI/CD, modelo de datos, sistema de d
 
 - En servidor y en el proxy usa `getClaims()` para validar la sesión. Nunca confíes
   en `getSession()`: solo lee la cookie y no verifica la firma.
+- La comprobación autoritativa de una ruta privada es `requireUser()` en
+  `src/app/(app)/layout.tsx`. El proxy solo adelanta la redirección y refresca cookies;
+  nunca confíes solo en el proxy.
+- Toda ruta privada nueva se añade a `PRIVATE_PATH_PREFIXES` en
+  `src/lib/auth/routes.ts` y vive bajo `(app)`. El test de navegación debe seguir
+  pasando.
+- El logout se hace siempre por `<form>` POST y con `signOut({ scope: "local" })`.
+  No uses un enlace GET ni el scope global por defecto.
+- El login usa mensajes genéricos para credenciales inválidas. No reveles si un correo
+  existe; el caso `email_not_confirmed` solo puede mostrar un mensaje específico
+  mientras GoTrue mantenga el orden contraseña → confirmación.
 - Nunca pongas claves secretas ni la `service_role` de Supabase en el cliente. La
   única clave pública es `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 - No reveles si un correo existe: registro y reenvío usan mensajes neutros y el mismo

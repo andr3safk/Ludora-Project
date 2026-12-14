@@ -1,12 +1,24 @@
+import { connection } from "next/server"
+
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { BottomNav } from "@/components/layout/bottom-nav"
 import { MobileHeader } from "@/components/layout/mobile-header"
+import { requireUser } from "@/lib/auth/session"
 
-export default function AppLayout({
+// `cacheComponents` no permite `export const dynamic = "force-dynamic"`.
+// `instant = false` autoriza que la ruta bloquee mientras se comprueba la
+// sesión y `connection()` fuerza el render en cada petición, así que el build
+// con cero variables no prerenderiza un redirect a /login.
+export const instant = false
+
+export default async function AppLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  await connection()
+  await requireUser()
+
   return (
     <div className="min-h-dvh bg-background">
       <a

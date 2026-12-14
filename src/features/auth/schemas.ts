@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { isReservedUsername } from "./reserved-usernames";
-import type { RegisterFieldErrors } from "./types";
+import type { LoginFieldErrors, RegisterFieldErrors } from "./types";
 
 const emailSchema = z
   .string({ error: "Escribe tu correo electrónico." })
@@ -54,19 +54,36 @@ export const registerSchema = z
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z
+    .string({ error: "Escribe tu contraseña." })
+    .min(1, "Escribe tu contraseña.")
+    .max(72, "La contraseña no puede tener más de 72 caracteres."),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;
+
 /**
  * Convierte los issues de Zod en el shape que consume la UI. Si un campo tiene
  * varios problemas, se queda con el primero para no duplicar mensajes.
  */
-export function fieldErrorsFromZod(
+function firstErrorByField<Field extends string>(
   error: z.ZodError,
-): RegisterFieldErrors {
-  const fieldErrors: RegisterFieldErrors = {};
+  fields: readonly Field[],
+): Partial<Record<Field, string>> {
+  const fieldErrors: Partial<Record<Field, string>> = {};
 
   for (const issue of error.issues) {
-    const field = issue.path[0];
+    const issueField = issue.path[0];
 
-    if (field !== "email" && field !== "username" && field !== "password") {
+    if (typeof issueField !== "string") {
+      continue;
+    }
+
+    const field = fields.find((allowedField) => allowedField === issueField);
+
+    if (field === undefined) {
       continue;
     }
 
@@ -76,4 +93,12 @@ export function fieldErrorsFromZod(
   }
 
   return fieldErrors;
+}
+
+export function fieldErrorsFromZod(error: z.ZodError): RegisterFieldErrors {
+  return firstErrorByField(error, ["email", "username", "password"] as const);
+}
+
+export function loginFieldErrorsFromZod(error: z.ZodError): LoginFieldErrors {
+  return firstErrorByField(error, ["email", "password"] as const);
 }

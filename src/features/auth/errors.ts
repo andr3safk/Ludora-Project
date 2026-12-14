@@ -8,6 +8,15 @@ export const NEUTRAL_SIGNUP_MESSAGE =
 export const RESEND_NEUTRAL_MESSAGE =
   "Si la dirección es válida, te enviamos un nuevo enlace de verificación.";
 
+export const INVALID_CREDENTIALS_MESSAGE = "Correo o contraseña incorrectos";
+
+export const EMAIL_NOT_CONFIRMED_MESSAGE = "Tu correo aún no está verificado";
+
+export const RATE_LIMIT_MESSAGE = "Demasiados intentos, espera unos minutos.";
+
+export const GENERIC_SIGN_IN_MESSAGE =
+  "No pudimos iniciar sesión. Inténtalo de nuevo.";
+
 export type SignUpErrorKind =
   | "password"
   | "rate-limit"
@@ -150,5 +159,81 @@ export function mapSignUpError(error: unknown): SignUpErrorResult {
   return {
     kind: "generic",
     message: "No pudimos crear la cuenta. Inténtalo de nuevo.",
+  };
+}
+
+export type SignInErrorKind =
+  | "invalid-credentials"
+  | "email-not-confirmed"
+  | "rate-limit"
+  | "generic";
+
+export type SignInErrorResult = {
+  kind: SignInErrorKind;
+  message: string;
+};
+
+/**
+ * Traduce los errores de `supabase.auth.signInWithPassword` a mensajes de
+ * interfaz.
+ *
+ * `invalid_credentials`, `user_banned` y `user_not_found` comparten el mismo
+ * mensaje genérico para no revelar si el correo existe o está bloqueado.
+ * `email_not_confirmed` solo aparece con la contraseña correcta, así que se
+ * puede mostrar un mensaje específico sin filtrar cuentas.
+ */
+export function mapSignInError(error: unknown): SignInErrorResult {
+  const { code, message, status } = readErrorDetails(error);
+
+  if (
+    code === "email_not_confirmed" ||
+    includesAny(message, [
+      "email not confirmed",
+      "email not verified",
+      "email address not confirmed",
+      "email address not verified",
+    ])
+  ) {
+    return {
+      kind: "email-not-confirmed",
+      message: EMAIL_NOT_CONFIRMED_MESSAGE,
+    };
+  }
+
+  if (
+    code === "over_email_send_rate_limit" ||
+    code === "over_request_rate_limit" ||
+    status === 429 ||
+    includesAny(message, [
+      "for security purposes",
+      "rate limit",
+      "too many requests",
+    ])
+  ) {
+    return {
+      kind: "rate-limit",
+      message: RATE_LIMIT_MESSAGE,
+    };
+  }
+
+  if (
+    code === "invalid_credentials" ||
+    code === "user_banned" ||
+    code === "user_not_found" ||
+    includesAny(message, [
+      "invalid login credentials",
+      "invalid credentials",
+      "user not found",
+    ])
+  ) {
+    return {
+      kind: "invalid-credentials",
+      message: INVALID_CREDENTIALS_MESSAGE,
+    };
+  }
+
+  return {
+    kind: "generic",
+    message: GENERIC_SIGN_IN_MESSAGE,
   };
 }

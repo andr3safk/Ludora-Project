@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { LogoutButton } from "@/components/auth/logout-button"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { isNavItemActive, navItems } from "@/config/navigation"
 import { cn } from "@/lib/utils"
@@ -53,7 +54,8 @@ export function AppSidebar() {
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-border p-3">
+      <div className="shrink-0 space-y-2 border-t border-border p-3">
+        <LogoutButton />
         <ThemeToggle showLabel className="w-full justify-start" />
       </div>
     </aside>

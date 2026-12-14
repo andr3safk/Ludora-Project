@@ -1,12 +1,15 @@
-# Autenticación de Ludora (LP-22)
+# Autenticación de Ludora
 
-Documento técnico del registro con verificación de correo. La configuración operativa
-del correo está en [`docs/email-setup.md`](./email-setup.md) y la decisión de
-arquitectura en el [ADR 0002](./adr/0002-autenticacion-y-correo.md).
+Documento técnico del registro, la verificación de correo, el inicio de sesión y la
+protección de rutas. La configuración operativa del correo está en
+[`docs/email-setup.md`](./email-setup.md); las decisiones de arquitectura están en el
+[ADR 0002](./adr/0002-autenticacion-y-correo.md) y el
+[ADR 0003](./adr/0003-proteccion-de-rutas-y-sesion.md).
 
-**Alcance:** alta de cuenta, creación del perfil y confirmación del correo. Login,
-cierre de sesión y recuperación de contraseña pertenecen a la historia 2.2 y todavía
-no están implementados; `/login` es un marcador.
+**Alcance:** alta de cuenta, creación del perfil, confirmación del correo (LP-22),
+inicio y cierre de sesión, persistencia de la sesión y protección de rutas privadas
+(LP-23). Recuperación de contraseña (2.3), login social (2.4), edición de perfil y
+login con nombre de usuario quedan fuera de este documento.
 
 ## Flujo de registro y verificación
 
@@ -74,6 +77,157 @@ Pasos concretos:
 6. Supabase envía el correo con el enlace de confirmación.
 7. Al abrir el enlace, `/auth/confirm` valida el `token_hash` + `type` o canjea el
    `code`, crea la sesión en cookies y redirige a una ruta interna segura.
+
+## Inicio de sesión
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Persona
+    participant L as /login
+    participant A as loginAction
+    participant S as Supabase Auth
+    participant C as Cookies
+    participant D as Ruta privada
+
+    U->>L: correo y contraseña
+    L->>L: validación con Zod en el cliente
+    L->>A: server action con FormData
+    A->>A: normaliza y valida con Zod en el servidor
+    A->>S: signInWithPassword
+    alt credenciales válidas
+        S-->>A: sesión
+        A->>C: escribe las cookies de sesión
+        A-->>D: redirect a next seguro (/diary)
+    else correo sin verificar
+        S-->>A: email_not_confirmed
+        A->>C: cookie temporal del correo pendiente
+        A-->>L: "Tu correo aún no está verificado" + enlace de reenvío
+    else credenciales inválidas
+        S-->>A: invalid_credentials
+        A-->>L: "Correo o contraseña incorrectos"
+    end
+```
+
+Reglas del login:
+
+- `loginSchema` valida un correo válido y una contraseña no vacía de máximo 72
+  caracteres. **No** aplica el mínimo de 8 ni las reglas de igualdad del registro: una
+  cuenta existente puede tener otra política y no se debe rechazar antes de preguntar
+  a Supabase.
+- `loginAction` vuelve a validar en el servidor, llama a
+  `signInWithPassword({ email, password })` y, si funciona, redirige a un `next`
+  saneado con `safeNextPath` (por defecto `/diary`).
+- El estado que devuelve la acción incluye el correo para conservarlo en el formulario,
+  pero **nunca** la contraseña.
+- Los errores de credenciales (`invalid_credentials`, `user_banned`, correo
+  inexistente) muestran exactamente `Correo o contraseña incorrectos`, con el mismo
+  estado y sin pistas sobre si el correo existe.
+- El límite de intentos muestra `Demasiados intentos, espera unos minutos.`.
+- Un error inesperado muestra un mensaje genérico y se registra en el logger y Sentry.
+  Los fallos esperados de credenciales solo dejan un `logger.warn` sin correo, sin
+  contraseña y sin enviar el error a Sentry.
+- La UI de `/login` es mobile-first, usa los mismos componentes accesibles que el
+  registro, conserva el `next` en un campo oculto y revalida ese valor en el servidor.
+
+### `email_not_confirmed` y anti-enumeración
+
+Supabase Auth (GoTrue) comprueba primero las credenciales y después la confirmación del
+correo. En el flujo actual, `signInWithPassword` devuelve `email_not_confirmed` solo
+cuando la contraseña es correcta; con una contraseña incorrecta devuelve
+`invalid_credentials` sin revelar el estado de la cuenta. La comprobación está en la
+lógica de emisión de tokens de GoTrue (`internal/api/token.go`) y en la tabla de
+códigos de error de Supabase Auth.
+
+Por eso decidimos mostrar el mensaje específico `Tu correo aún no está verificado` y
+un enlace a `/register/check-email`. La acción guarda el correo normalizado en
+`ludora_pending_email` (10 minutos) para que el reenvío funcione sin volver a pedirlo.
+No se muestra el correo en el mensaje ni se registra en logs.
+
+Si una versión alojada de Supabase cambiara ese orden y devolviera el código también
+con contraseñas incorrectas, el mensaje específico se convertiría en un oráculo de
+existencia. En ese caso hay que volver al mensaje genérico y mantener el enlace de
+reenvío solo para usuarios que ya hayan iniciado sesión o verificado el correo.
+
+## Protección de rutas y sesión
+
+```mermaid
+flowchart TD
+    R["Petición"] --> P["proxy.updateSession()"]
+    P -->|"ruta privada sin claims"| L["/login?next=..."]
+    P -->|"ruta auth-only con claims"| D["/diary"]
+    P -->|"ruta pública"| N["Render"]
+    P -->|"ruta privada con claims"| A["(app)/layout"]
+    A --> U["requireUser()"]
+    U -->|"sin sesión, error o env ausente"| L
+    U -->|"sesión válida"| PAGE["Página privada"]
+```
+
+La protección tiene dos capas y la segunda es la autoritativa:
+
+1. **Proxy (`src/lib/supabase/proxy.ts`).** Refresca la sesión con `getClaims()`, redirige
+   pronto las rutas privadas sin sesión a `/login?next=<ruta>` y, si hay sesión, saca a
+   `/diary` de `/login` y `/register`. También añade
+   `Cache-Control: private, no-store` a las respuestas privadas. El proxy no es la
+   única barrera: una navegación de cliente puede no pasar por él.
+2. **Layout de `(app)`.** `src/app/(app)/layout.tsx` llama a `requireUser()` en cada
+   petición. Si no hay sesión, redirige a `/login`; si hay, entrega el usuario a la
+   página. `requireUser()` usa `getCurrentUser()`, memoizado con `cache` de React y
+   basado en `getClaims()`. Si faltan las variables de Supabase, el cliente falla o
+   `getClaims()` devuelve un error, se trata como **sin sesión** (fail closed): nunca se
+   concede acceso por error.
+
+Las rutas viven en un solo lugar, `src/lib/auth/routes.ts`:
+
+- `PRIVATE_PATH_PREFIXES`: `/diary`, `/search`, `/stats` y `/profile`. La comparación
+  es por segmento (`/diary` y `/diary/subruta`, pero no `/diary-x`) y sensible a
+  mayúsculas, igual que las rutas de Next.
+- `AUTH_ONLY_PATHS`: `/login` y `/register`, exactos. `/register/check-email` no es
+  auth-only.
+- Un test comprueba que cada elemento de `src/config/navigation.ts` es una ruta
+  privada. Al añadir una ruta privada nueva hay que sumarla a `PRIVATE_PATH_PREFIXES` y
+  colocarla bajo `(app)`.
+
+Siguen siendo públicas `/`, `/api/health`, `/design`, `/sentry-example-page`,
+`/api/sentry-example-api`, `/auth/confirm`, `/register/check-email` y
+`/verification-failed`. Las dos rutas de Sentry se bloquean solas en producción.
+
+`requireUser(nextPath?)` usa `safeNextPath` para que el destino del login también sea
+seguro. El proxy conserva la ruta original en `next`; si la comprobación del layout
+actúa primero, usa `/diary` como destino por defecto.
+
+## Cierre de sesión
+
+- El cierre de sesión es una **server action enviada por `<form>` con POST**, nunca un
+  enlace GET. Un GET podría dispararse con un prefetch o un crawler.
+- `logoutAction` llama a `signOut({ scope: "local" })` de forma explícita. El scope por
+  defecto del cliente JavaScript es `global`, que cerraría la sesión en **todos** los
+  dispositivos; Ludora solo debe cerrar el navegador actual.
+- Si `signOut` falla, la acción limpia igualmente las cookies locales de Supabase
+  (`sb-*-auth-token`, chunks, code verifiers) y las cookies del registro pendiente, y
+  redirige a `/login`. La sesión remota puede quedar abierta hasta que expire.
+- El access token ya emitido sigue siendo válido hasta su expiración aunque se cierre
+  la sesión local. Es un riesgo aceptado: el token vive en cookies `HttpOnly` y las
+  operaciones sensibles deben volver a validar con `getClaims()`/`getUser()`. No se
+  puede revocar un JWT ya emitido sin una lista de revocación propia.
+- El botón está en la barra lateral a partir de `md` y en `/profile` en móvil. La barra
+  inferior móvil no tiene espacio para otra acción.
+- Las rutas privadas responden con `Cache-Control: private, no-store` para que el botón
+  Atrás no muestre contenido privado cacheado después del logout. El comportamiento
+  exacto de la caché de atrás varía entre navegadores y se comprueba en QA manual.
+
+## Persistencia de la sesión
+
+`@supabase/ssr` guarda la sesión en cookies `HttpOnly` y el proxy la refresca en cada
+petición con `getClaims()`. La sesión sobrevive a recargar la página y a cerrar y
+reabrir el navegador mientras el refresh token siga siendo válido y no se haya cerrado
+la sesión. `getCurrentUser()` se memoiza por petición para no repetir la validación
+dentro del mismo render.
+
+Con dos pestañas, cerrar sesión en una borra las cookies compartidas; la otra pierde el
+acceso en la siguiente navegación o petición al servidor. Un logout `local` en un
+navegador no cierra la sesión de otro navegador ni de otro dispositivo: para eso haría
+falta un logout global y una confirmación explícita, que quedan fuera de esta historia.
 
 ## Perfil creado por el trigger
 
@@ -222,6 +376,8 @@ y este documento.
 - El máximo de 72 evita depender del truncamiento de bcrypt.
 - La validación se hace en cliente y en servidor con el mismo esquema Zod. Además,
   Supabase debe tener la longitud mínima en 8.
+- El login **no** aplica esta política: solo exige que la contraseña no esté vacía y
+  que no supere 72 caracteres, para no rechazar cuentas creadas con otras reglas.
 
 ## `/auth/confirm`: doble flujo
 
@@ -273,14 +429,15 @@ crudo ni confiar en una comprobación de prefijo.
 
 - `src/lib/supabase/server.ts` crea un cliente nuevo por petición y no reutiliza
   sesiones. Para validar la identidad, usa **`getClaims()`** en el código que la
-  necesite; el proxy lo llama para refrescar las cookies.
-- El proxy (`src/proxy.ts` → `src/lib/supabase/proxy.ts`) llama a `getClaims()` en cada
-  petición para refrescar las cookies de sesión. **No protege rutas**: solo mantiene la
-  sesión al día.
-- **Estado actual:** la app todavía no protege rutas; `/diary` no comprueba sesión.
-  La protección de las rutas privadas llega con el login de la historia 2.2. Hasta
-  entonces, la verificación de correo es obligatoria a nivel de Supabase, pero no un
-  requisito de acceso en la app.
+  necesite.
+- El proxy (`src/proxy.ts` → `src/lib/supabase/proxy.ts`) llama a `getClaims()` para
+  refrescar las cookies de sesión y hacer la redirección temprana de rutas privadas y
+  auth-only. **No es la única barrera**: el layout de `(app)` vuelve a exigir sesión.
+- `src/lib/auth/session.ts` expone `getCurrentUser()` (memoizado con `cache`) y
+  `requireUser()`. `getCurrentUser()` devuelve `null` si faltan variables, si
+  `getClaims()` falla o si no hay `claims.sub`; nunca lanza hacia la página.
+- `requireUser()` es la comprobación autoritativa para páginas privadas. Redirige a
+  `/login?next=...` sin sesión y usa `safeNextPath` para el destino.
 - Nunca se usa `getSession()` para confiar en la identidad. `getSession()` lee la
   cookie y devuelve lo que haya; no verifica la firma del JWT. Para autorizar una
   acción hay que usar `getClaims()` y comprobar `claims.sub`.
@@ -307,11 +464,19 @@ crudo ni confiar en una comprobación de prefijo.
 | Contraseña igual al username | `La contraseña no puede ser igual a tu nombre de usuario.` |
 | Límite de peticiones | `Demasiados intentos, espera unos minutos.` |
 | Fallo al enviar el correo | `No pudimos enviar el correo de verificación; inténtalo en unos minutos.` |
-| Error genérico | `No pudimos crear la cuenta. Inténtalo de nuevo.` |
+| Error genérico de registro | `No pudimos crear la cuenta. Inténtalo de nuevo.` |
 | Enlace inválido, expirado o reutilizado | `/verification-failed` con `No pudimos verificar tu correo`. |
+| Credenciales incorrectas o correo inexistente | `Correo o contraseña incorrectos` |
+| Correo sin verificar | `Tu correo aún no está verificado` + enlace a `/register/check-email` |
+| Límite de intentos de login | `Demasiados intentos, espera unos minutos.` |
+| Error inesperado de login | `No pudimos iniciar sesión. Inténtalo de nuevo.` |
+| Sin fila de perfil | `No pudimos cargar tu perfil` (estado controlado, sin detalles técnicos) |
+| Logout correcto o fallido | Limpia cookies locales y redirige a `/login` |
 
 ## Referencias
 
 - Configuración de correo: [`docs/email-setup.md`](./email-setup.md)
-- Decisión de arquitectura: [`docs/adr/0002-autenticacion-y-correo.md`](./adr/0002-autenticacion-y-correo.md)
-- Casos de QA: [`docs/qa/test-cases/epic-02-registro.md`](./qa/test-cases/epic-02-registro.md)
+- Decisión de arquitectura de registro y correo: [`docs/adr/0002-autenticacion-y-correo.md`](./adr/0002-autenticacion-y-correo.md)
+- Decisión de arquitectura de sesión y rutas: [`docs/adr/0003-proteccion-de-rutas-y-sesion.md`](./adr/0003-proteccion-de-rutas-y-sesion.md)
+- Casos de QA de registro: [`docs/qa/test-cases/epic-02-registro.md`](./qa/test-cases/epic-02-registro.md)
+- Casos de QA de login y sesión: [`docs/qa/test-cases/epic-02-login.md`](./qa/test-cases/epic-02-login.md)

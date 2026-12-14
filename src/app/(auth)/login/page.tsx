@@ -1,34 +1,45 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { buttonVariants } from "@/components/ui/button"
-import { EmptyState } from "@/components/ui/empty-state"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { safeNextPath } from "@/features/auth/next-path"
+import { LoginForm } from "./login-form"
 
 export const metadata: Metadata = {
   title: "Iniciar sesión",
 }
 
-/**
- * TODO(LP-2.2): reemplazar este marcador por el formulario real de inicio de
- * sesión. La historia de autenticación básica (2.2) es la responsable de esta
- * pantalla; hasta entonces existe para que el enlace del registro no dé 404.
- */
-export default function LoginPage() {
+// `cacheComponents` exige un opt-out explícito para las rutas que leen datos
+// sin caché y bloquean el render. El formulario necesita el `next` de cada
+// petición, así que la página no se puede prerenderizar.
+export const instant = false
+
+export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+  const params = await searchParams
+  const rawNext = typeof params.next === "string" ? params.next : null
+  // Si el destino no es una ruta interna válida, `safeNextPath` devuelve el
+  // fallback vacío: se ignora el parámetro y no se muestra el aviso.
+  const validNext = safeNextPath(rawNext, "")
+  const next = validNext || "/diary"
+  const showContinue = validNext.length > 0
+
   return (
-    <>
-      <h1 className="sr-only">Iniciar sesión</h1>
-      <EmptyState
-        title="El inicio de sesión llega pronto"
-        description="Estamos terminando esta pantalla. Mientras tanto, puedes crear tu cuenta y empezar tu diario."
-        action={
-          <Link
-            href="/register"
-            className={buttonVariants({ size: "lg", className: "h-11" })}
-          >
-            Crear cuenta
-          </Link>
-        }
-        className="border-solid"
-      />
-    </>
+    <Card>
+      <CardHeader>
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          Inicia sesión
+        </h1>
+        {showContinue ? (
+          <p className="text-sm font-medium text-foreground">
+            Inicia sesión para continuar
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Accede para ver tu diario, tus estadísticas y tu perfil.
+          </p>
+        )}
+      </CardHeader>
+      <CardContent>
+        <LoginForm next={next} showContinue={showContinue} />
+      </CardContent>
+    </Card>
   )
 }
